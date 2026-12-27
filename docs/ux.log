@@ -1,0 +1,4 @@
+PASS 1280x800: all discrepancy rows visible; keyboard skip and case/check actions {"rows":[{"top":187,"bottom":225,"left":205,"right":802},{"top":225,"bottom":263,"left":205,"right":802},{"top":263,"bottom":301,"left":205,"right":802}],"work":{"top":56,"bottom":760,"left":188,"right":819.203125},"issuesBottom":445,"treeTop":487}
+PASS keyboard source navigation Home/End/arrows, Enter trace, Tab exit and modal focus
+PASS 390x844 Chinese & English, no horizontal overflow, bidirectional source focus, failed-root safe state [{"left":15,"right":375,"width":360},{"left":15,"right":375,"width":360},{"left":15,"right":375,"width":360}]
+PASS offline browser: zero external requests, no JS/CSP errors

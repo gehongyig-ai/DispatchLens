@@ -1,0 +1,131 @@
+// Optional test dependency. The shipped single-file page does not need Playwright or Node.
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const {readFileSync,mkdirSync,mkdtempSync,writeFileSync,rmSync}=require("node:fs");
+const {spawnSync}=require("node:child_process");
+const {pathToFileURL}=require("node:url");
+const {join}=require("node:path");
+const load=f=>readFileSync("examples/"+f);
+const text=f=>load(f).toString();
+const home=readFileSync("DispatchLens.html","utf8");
+assert.ok(home.includes(readFileSync("dist/validator.js","utf8")),"exact ESM payload");
+assert.ok(home.includes("Apache License") && home.includes("MIT License"));
+mkdirSync("_build",{recursive:true});
+const tmp=mkdtempSync("_build/web-test-");
+const pagePath=join(tmp,"独立实训页 + sample.html");
+writeFileSync(pagePath,home);
+async function suite(){
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
+  try {
+    const context=await browser.newContext({acceptDownloads:true,offline:true,viewport:{width:1250,height:940}});
+    const page=await context.newPage();
+    page.setDefaultTimeout(8000);
+    const errors=[],network=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
+    context.on("request",r=>{if(!r.url().startsWith("file:")&&!r.url().startsWith("blob:"))network.push(r.url())});
+    const click=s=>page.locator(s).click();
+    const content=s=>page.locator(s).innerText();
+    const disabled=s=>page.locator(s).isDisabled();
+    const choose=async i=>{
+      await page.locator("#cases button").nth(i).click();
+      assert.ok(await disabled("#download"));
+      assert.equal(await page.locator("#summary tr").count(),0);
+      assert.equal(await page.locator("#tree .branch").count(),0);
+    };
+    async function upload(input,data){
+      await page.locator("#"+input).setInputFiles({name:"fixture."+input,mimeType:"application/octet-stream",buffer:Buffer.from(data)});
+      await page.waitForFunction(()=>!/正在读取|Reading/.test(document.querySelector("#notice").innerText));
+    }
+    async function compare(input,list,exit){
+      const args=["bin/dispatchlens.mjs","--json",join(tmp,"in.edi")];
+      writeFileSync(args[2],input);
+      if(list!==null){args.push(join(tmp,"list.csv"));writeFileSync(args[3],list)}
+      const cli=spawnSync(process.execPath,args,{encoding:"utf8",maxBuffer:10000000});
+      assert.equal(cli.status,exit,cli.stderr);
+      const [download]=await Promise.all([page.waitForEvent("download"),click("#download")]);
+      assert.equal(download.suggestedFilename(),"DispatchLens-report.json");
+      const json=readFileSync(await download.path(),"utf8");
+      assert.equal(json,cli.stdout,"browser download equals CLI output byte for byte");
+      return JSON.parse(json);
+    }
+    const a=load("split.edi"), manifest=load("split.csv");
+    await page.goto(pathToFileURL(pagePath).href);
+    console.log("Chromium",browser.version(),"· offline file:// · isolated HTML with inline ESM");
+    assert.match(await content("#notice"),/未检查/);
+    assert.ok(await disabled("#download"));
+    await click("#preview");assert.match(await content("#raw"),/00041,PCE,18/);
+    await click("#run");
+    assert.match(await content("#treefoot"),/2 CT/);
+    assert.match(await content("#layers"),/上游业务规则\s*未检查/);
+    assert.equal((await compare(a,manifest,0)).totals[0].actual,"18");
+    await click("#tree [data-segment='16']");
+    assert.match(await content("#raw .active"),/QTY\+12:7:PCE/);
+    assert.match(await content("#position"),/\[278, 291\)/);
+    assert.match(await content("#summary tr.related"),/00041/);
+    await click("#raw [data-segment='7']");
+    assert.match(await content("#tree .chosen"),/002/);
+    await click("#summary [data-segment='10']");
+    assert.match(await content("#tree .chosen"),/11 PCE/);
+    assert.match(await content("#raw .related"),/12:7:PCE/);
+    await click("#summary [data-row='3']");
+    assert.match(await content("#raw .active"),/00052,PCE,3/);
+    console.log("PASS A prediction, source ↔ tree, totals, CSV highlighting and JSON equality");
+    await choose(1);await click("#run");
+    const b=await compare(load("pallet.edi"),load("pallet.csv"),0);
+    assert.deepEqual(b.totals.map(t=>t.actual),["4.5","6"]);
+    assert.match(await content("#treefoot"),/2 PX · 3 CT/);
+    await click("#language");
+    assert.match(await content("#section"),/Packing tree/);
+    assert.match(await content("#layers"),/Upstream rules\s*Not checked/);
+    await choose(2);await click("#run");
+    const c=await compare(a,load("discrepancy.csv"),1);
+    assert.deepEqual(c.totals.map(t=>t.delta),["-2","+1","-1.25"]);
+    assert.match(await content("#issues"),/Missing/);
+    await click("#issues [data-row='4']");assert.match(await content("#raw .active"),/00093/);
+    await click("#language");
+    assert.match(await content("#issues"),/超发/);
+    await choose(3);await click("#run");
+    assert.equal((await compare(load("root-count.edi"),load("pallet.csv"),1)).issues[0].code,"ROOT_COUNT");
+    assert.match(await content("#raw .active"),/PAC\+3\+\+PX/);
+    assert.match(await content("#layers"),/清册\s*未检查/);
+    console.log("PASS B nested units, C shortages, D declaration error, reset, bilingual reports and downloads");
+    await click("#import");
+    assert.ok(await disabled("#run"));assert.ok(await disabled("#download"));
+    const crlf=text("split.edi").replaceAll("\n","\r\n");
+    await upload("edi",crlf);await click("#run");
+    assert.match(await content("#notice"),/未核对清册/);
+    assert.equal((await compare(crlf,null,0)).reconciliation,"not_requested");
+    await upload("csv",manifest);assert.ok(await disabled("#download"));await click("#run");
+    assert.equal((await compare(crlf,manifest,0)).reconciliation,"passed");
+    await click("#clear");assert.ok(await disabled("#download"));
+    await upload("csv",Buffer.alloc(0));await click("#run");
+    assert.equal((await compare(crlf,"",2)).issues[0].code,"CSV_HEADER");
+    await upload("edi",text("split.edi").replace("QTY+12","QTY+52"));
+    assert.ok(await disabled("#showcsv"));await click("#run");
+    assert.match(await content("#notice"),/超出范围/);
+    assert.equal(await page.locator("#tree .branch").count(),0);
+    await upload("edi",text("split.edi").replace("QTY+12:11:PCE'","QTY+12:11:PCE'QTY+12:2:PCE'").replace("UNT+16","UNT+17"));
+    await click("#run");assert.match(await content("#notice"),/无法判定/);
+    console.log("PASS imports, CRLF, absent/empty CSV, old result invalidation, unsupported and unknown");
+    const unb=text("split.edi").replace("261227","BAD");
+    await upload("edi",unb);await click("#run");
+    assert.equal(await content("#raw mark"),"BAD");
+    assert.equal((await compare(unb,null,1)).envelope,"failed");
+    const broken=Buffer.from([0xff,0x09,0x80,0x02,0x31]);
+    await upload("edi",broken);await click("#run");
+    assert.equal((await compare(broken,null,1)).syntax,"failed");
+    await upload("edi","<img src=x onerror=alert(1)>");
+    assert.equal(await page.locator("img").count(),0);
+    await upload("csv",Buffer.from([255]));assert.ok(await disabled("#run"));assert.match(await content("#notice"),/UTF-8/);
+    await upload("edi",Buffer.alloc(1048577));assert.ok(await disabled("#download"));
+    assert.match(await content("#notice"),/大小上限/);
+    await choose(0);await click("#run");
+    await page.setViewportSize({width:375,height:812});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"narrow screen");
+    assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+    console.log("PASS field span, binary error, text-only DOM, encoding, size, narrow screen and zero network requests");
+  }finally{await browser.close()}
+}
+suite().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>rmSync(tmp,{force:true,recursive:true}));
+

@@ -1,0 +1,2 @@
+PASS 34 protected files byte-identical; only module version changed
+PASS 7 baseline CLI cases with byte-identical JSON, stderr and exit status

@@ -1,0 +1,7 @@
+// DispatchLens adaptation: omitted report.mbt and its json import.
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+}
+
+supported_targets = "+native+js+wasm-gc"

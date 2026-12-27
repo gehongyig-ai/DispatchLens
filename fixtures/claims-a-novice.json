@@ -1,0 +1,29 @@
+{
+  "schema": "dispatchlens-claims/1",
+  "scope": "practice",
+  "overall": "failed",
+  "entities": [
+    {
+      "type": "CT",
+      "count": "4",
+      "segments": [
+        6,
+        8,
+        14
+      ]
+    }
+  ],
+  "items": [
+    {
+      "key": "SYN-A01/SA:00041/PCE",
+      "advised": "11",
+      "outcome": "SHORT",
+      "delta": "-7",
+      "segments": [
+        10
+      ],
+      "csv_row": 2
+    }
+  ],
+  "blocker": null
+}

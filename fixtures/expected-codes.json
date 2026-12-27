@@ -1,0 +1,20 @@
+{
+  "claims-a-novice.json": [
+    "ROOT_PAC_DOUBLE_COUNT",
+    "PARTIAL_CARTON_OMISSION"
+  ],
+  "claims-b-mixed.json": [
+    "CROSS_UNIT_ADDITION"
+  ],
+  "claims-b-direction.json": [
+    "DELTA_SIGN_REVERSED"
+  ],
+  "claims-c-missed.json": [
+    "MANIFEST_ONLY_MISSED"
+  ],
+  "claims-c-exact.json": [],
+  "claims-c-wrong-evidence.json": [
+    "EVIDENCE_MISMATCH"
+  ],
+  "claims-d-blocker.json": []
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "dispatchlens-claims/1",
+  "scope": "practice",
+  "overall": "failed",
+  "entities": [],
+  "items": [],
+  "blocker": {
+    "code": "ROOT_COUNT",
+    "segment": 6
+  }
+}

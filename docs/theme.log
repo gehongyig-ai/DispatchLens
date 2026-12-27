@@ -1,0 +1,8 @@
+PASS Graphite 13 sampled text/button contrast pairs; minimum 5.58:1 [{"name":"action","ratio":17.93},{"name":"theme switch","ratio":15.15},{"name":"selected case","ratio":8.31},{"name":"heading","ratio":14.04},{"name":"secondary","ratio":8.03},{"name":"normal quantity","ratio":9.47},{"name":"short delta","ratio":5.58},{"name":"over delta","ratio":10.27},{"name":"missing result","ratio":8.27},{"name":"source","ratio":15.45},{"name":"active evidence","ratio":9.06},{"name":"selected trace","ratio":6.41},{"name":"status","ratio":8.75}]
+PASS Paper 13 sampled text/button contrast pairs; minimum 5.56:1 [{"name":"action","ratio":7.64},{"name":"theme switch","ratio":7.15},{"name":"selected case","ratio":7.15},{"name":"heading","ratio":15.24},{"name":"secondary","ratio":6.33},{"name":"normal quantity","ratio":13.12},{"name":"short delta","ratio":5.56},{"name":"over delta","ratio":6.31},{"name":"missing result","ratio":6.46},{"name":"source","ratio":14.21},{"name":"active evidence","ratio":7.83},{"name":"selected trace","ratio":7.64},{"name":"status","ratio":6.07}]
+PASS 1440×900 matched and mismatch states, responsive width
+PASS 1280 rows [[187,225],[225,263],[263,301]]
+PASS 1280×800 matched and mismatch states, responsive width
+PASS mobile critical controls at least 40px [["#run",40],["#download",40],["#theme",40],["#language",40],["#import",40],["#rules",40],["#cases button",40],["#toRaw",40],["#toWork",40],["#raw button",40]]
+PASS 390×844 matched and mismatch states, responsive width
+PASS same report download and navigation state across theme changes; no persistence, external requests, JS/CSP errors

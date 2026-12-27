@@ -1,0 +1,376 @@
+{
+  "schema": "dispatchlens/1",
+  "profile": "DL-D96A/1",
+  "status": "failed",
+  "syntax": "passed",
+  "envelope": "passed",
+  "upstream_rules": "not_checked",
+  "business": "passed",
+  "reconciliation": "failed",
+  "shipment": "SYN-B02",
+  "messages": 1,
+  "segments": [
+    {
+      "segment": 1,
+      "start": 10,
+      "end": 54
+    },
+    {
+      "segment": 2,
+      "start": 55,
+      "end": 79
+    },
+    {
+      "segment": 3,
+      "start": 80,
+      "end": 98
+    },
+    {
+      "segment": 4,
+      "start": 99,
+      "end": 120
+    },
+    {
+      "segment": 5,
+      "start": 121,
+      "end": 128
+    },
+    {
+      "segment": 6,
+      "start": 129,
+      "end": 139
+    },
+    {
+      "segment": 7,
+      "start": 140,
+      "end": 150
+    },
+    {
+      "segment": 8,
+      "start": 151,
+      "end": 161
+    },
+    {
+      "segment": 9,
+      "start": 162,
+      "end": 173
+    },
+    {
+      "segment": 10,
+      "start": 174,
+      "end": 184
+    },
+    {
+      "segment": 11,
+      "start": 185,
+      "end": 201
+    },
+    {
+      "segment": 12,
+      "start": 202,
+      "end": 219
+    },
+    {
+      "segment": 13,
+      "start": 220,
+      "end": 231
+    },
+    {
+      "segment": 14,
+      "start": 232,
+      "end": 242
+    },
+    {
+      "segment": 15,
+      "start": 243,
+      "end": 259
+    },
+    {
+      "segment": 16,
+      "start": 260,
+      "end": 277
+    },
+    {
+      "segment": 17,
+      "start": 278,
+      "end": 288
+    },
+    {
+      "segment": 18,
+      "start": 289,
+      "end": 299
+    },
+    {
+      "segment": 19,
+      "start": 300,
+      "end": 311
+    },
+    {
+      "segment": 20,
+      "start": 312,
+      "end": 322
+    },
+    {
+      "segment": 21,
+      "start": 323,
+      "end": 339
+    },
+    {
+      "segment": 22,
+      "start": 340,
+      "end": 355
+    },
+    {
+      "segment": 23,
+      "start": 356,
+      "end": 372
+    },
+    {
+      "segment": 24,
+      "start": 373,
+      "end": 386
+    },
+    {
+      "segment": 25,
+      "start": 387,
+      "end": 398
+    },
+    {
+      "segment": 26,
+      "start": 399,
+      "end": 412
+    }
+  ],
+  "packages": [
+    {
+      "id": "00",
+      "parent": "",
+      "depth": 0,
+      "count": "2",
+      "package_type": "PX",
+      "cps": {
+        "segment": 5,
+        "start": 121,
+        "end": 128
+      },
+      "pac": {
+        "segment": 6,
+        "start": 129,
+        "end": 139
+      }
+    },
+    {
+      "id": "01",
+      "parent": "00",
+      "depth": 1,
+      "count": "1",
+      "package_type": "PX",
+      "cps": {
+        "segment": 7,
+        "start": 140,
+        "end": 150
+      },
+      "pac": {
+        "segment": 8,
+        "start": 151,
+        "end": 161
+      }
+    },
+    {
+      "id": "011",
+      "parent": "01",
+      "depth": 2,
+      "count": "1",
+      "package_type": "CT",
+      "cps": {
+        "segment": 9,
+        "start": 162,
+        "end": 173
+      },
+      "pac": {
+        "segment": 10,
+        "start": 174,
+        "end": 184
+      }
+    },
+    {
+      "id": "012",
+      "parent": "01",
+      "depth": 2,
+      "count": "1",
+      "package_type": "CT",
+      "cps": {
+        "segment": 13,
+        "start": 220,
+        "end": 231
+      },
+      "pac": {
+        "segment": 14,
+        "start": 232,
+        "end": 242
+      }
+    },
+    {
+      "id": "02",
+      "parent": "00",
+      "depth": 1,
+      "count": "1",
+      "package_type": "PX",
+      "cps": {
+        "segment": 17,
+        "start": 278,
+        "end": 288
+      },
+      "pac": {
+        "segment": 18,
+        "start": 289,
+        "end": 299
+      }
+    },
+    {
+      "id": "021",
+      "parent": "02",
+      "depth": 2,
+      "count": "1",
+      "package_type": "CT",
+      "cps": {
+        "segment": 19,
+        "start": 300,
+        "end": 311
+      },
+      "pac": {
+        "segment": 20,
+        "start": 312,
+        "end": 322
+      }
+    }
+  ],
+  "entities": {
+    "PX": 2,
+    "CT": 3
+  },
+  "lines": [
+    {
+      "cps": "011",
+      "line": "1",
+      "key": "SYN-B02/SA:00081/KGM",
+      "raw_quantity": "1.125",
+      "lin": {
+        "segment": 11,
+        "start": 185,
+        "end": 201
+      },
+      "qty": {
+        "segment": 12,
+        "start": 202,
+        "end": 219
+      }
+    },
+    {
+      "cps": "012",
+      "line": "2",
+      "key": "SYN-B02/SA:00081/KGM",
+      "raw_quantity": "2.875",
+      "lin": {
+        "segment": 15,
+        "start": 243,
+        "end": 259
+      },
+      "qty": {
+        "segment": 16,
+        "start": 260,
+        "end": 277
+      }
+    },
+    {
+      "cps": "021",
+      "line": "3",
+      "key": "SYN-B02/SA:00081/KGM",
+      "raw_quantity": "0.5",
+      "lin": {
+        "segment": 21,
+        "start": 323,
+        "end": 339
+      },
+      "qty": {
+        "segment": 22,
+        "start": 340,
+        "end": 355
+      }
+    },
+    {
+      "cps": "021",
+      "line": "4",
+      "key": "SYN-B02/SA:00081/PCE",
+      "raw_quantity": "6",
+      "lin": {
+        "segment": 23,
+        "start": 356,
+        "end": 372
+      },
+      "qty": {
+        "segment": 24,
+        "start": 373,
+        "end": 386
+      }
+    }
+  ],
+  "totals": [
+    {
+      "key": "SYN-B02/SA:00081/KGM",
+      "actual": "4.5",
+      "expected": "4.5",
+      "delta": "0",
+      "csv_row": 2,
+      "outcome": "MATCH",
+      "rows": [
+        {
+          "segment": 12,
+          "start": 202,
+          "end": 219
+        },
+        {
+          "segment": 16,
+          "start": 260,
+          "end": 277
+        },
+        {
+          "segment": 22,
+          "start": 340,
+          "end": 355
+        }
+      ]
+    },
+    {
+      "key": "SYN-B02/SA:00081/PCE",
+      "actual": "6",
+      "expected": "8",
+      "delta": "-2",
+      "csv_row": 3,
+      "outcome": "SHORT",
+      "rows": [
+        {
+          "segment": 24,
+          "start": 373,
+          "end": 386
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "layer": "manifest",
+      "kind": "failed",
+      "code": "SHORT",
+      "zh": "缺发 SYN-B02/SA:00081/PCE，应发 8，报文数量 6",
+      "en": "SYN-B02/SA:00081/PCE expected 8, advised 6",
+      "source": {
+        "segment": 24,
+        "start": 373,
+        "end": 386
+      },
+      "row": 3
+    }
+  ],
+  "truncated": false
+}

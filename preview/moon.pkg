@@ -1,0 +1,4 @@
+pkgtype(kind: "foreign_library")
+supported_targets = "+js"
+import { "ShiChengxu/MoonEdifact" @edi, "moonbitlang/core/json" }
+options(link: { "js": { "format": "esm" } })

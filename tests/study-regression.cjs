@@ -1,0 +1,183 @@
+// Run against the shipped single-file app from the repository root.
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { pathToFileURL } = require('node:url');
+const { resolve } = require('node:path');
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined});
+  try {
+    const context = await browser.newContext({offline:true, acceptDownloads:true, viewport:{width:1280,height:800}});
+    const errors = [], requests = [];
+    context.on('request', r => { if (!/^(file|blob):/.test(r.url())) requests.push(r.url()); });
+    const p = await context.newPage();
+    p.setDefaultTimeout(6500);
+    p.on('pageerror', e => errors.push(e.message));
+    p.on('console', m => { if (m.type()==='error') errors.push(m.text()); });
+    const q = selector => p.locator(selector);
+    const field = key => q('[data-field='+key+']');
+    const review = q('#studyResults');
+    const toggle = q('#studyDetails summary');
+    const revise = () => review.getByRole('button',{name:'修改重测'}).click();
+    const openCase = async i => {
+      await q('#cases button').nth(i).click();
+      assert.equal(await review.isVisible(),false);
+      assert.equal(await q('#studyRows section').count(),0);
+      assert.equal(await q('#studyOverall').inputValue(),'');
+      assert.equal(await q('#studyShipment').inputValue(),'');
+      await toggle.click();
+      await q('#studyRows section').first().waitFor();
+    };
+    const exportReview = async () => {
+      const [download] = await Promise.all([
+        p.waitForEvent('download'), review.getByRole('button',{name:'导出底稿'}).click()
+      ]);
+      return readFileSync(await download.path(),'utf8');
+    };
+    await p.goto(pathToFileURL(resolve('DispatchLens.html')).href);
+    await openCase(3);
+    await q('#studyOverall').selectOption('failed');
+    await field('code').fill('ROOT_COUNT');
+    await field('segments').fill('8');
+    await q('#studyRun').click();
+    const first = await exportReview();
+    const block = JSON.parse(first).checks.find(c => c.target==='blocker');
+    assert.equal(block.grade,'wrong_evidence');
+    assert.deepEqual(block.expected_segments,[6]);
+    await q('.study-review-list summary').click();
+    await review.locator('.locator[data-segment="6"]').click();
+    assert.match(await q('#raw .active').innerText(),/PAC\+3\+\+PX'/);
+    await q('#run').click();
+    assert.equal(await exportReview(),first);
+    await revise();
+    assert.equal(await field('segments').inputValue(),'8');
+    await field('segments').fill('6');
+    await toggle.click();
+    await q('#run').click();
+    assert.equal(await review.locator('.study-verdict').count(),0);
+    assert.equal(await review.getByRole('button',{name:'导出底稿'}).count(),0);
+    await review.getByRole('button',{name:'继续填写'}).click();
+    assert.equal(await field('segments').inputValue(),'6');
+    assert.equal(await q('#studyOverall').inputValue(),'failed');
+    await q('#studyRun').click();
+    assert.equal(JSON.parse(await exportReview()).verdict,'verified_subset');
+    console.log('PASS blocker evidence #8 → #6, byte-stable recheck and folded draft retention');
+
+    await openCase(0);
+    await q('#studyOverall').selectOption('passed');
+    await q('#studyShipment').fill('SYN-A01');
+    await field('item').fill('00041');
+    await field('advised').fill('18');
+    await field('segments').fill('10,16');
+    await field('row').fill('2');
+    const label = field('delta').locator('..').locator('span');
+    for (const outcome of ['SHORT','OVER','MISSING','MATCH']) {
+      await field('outcome').selectOption(outcome);
+      assert.equal(await field('delta').evaluate(el=>el.required),true);
+      assert.match(await label.innerText(),/必填/);
+    }
+    await q('#studyRun').click();
+    assert.match(await q('#studyFeedback').innerText(),/差额/);
+    await q('#language').click();
+    assert.match(await label.innerText(),/required/);
+    assert.match(await q('#studyFeedback').innerText(),/delta/);
+    await q('#language').click();
+    await field('delta').fill('0');
+    assert.equal(await q('#studyFeedback').innerText(),'');
+    await q('#studyRun').click();
+    assert.equal(JSON.parse(await exportReview()).verdict,'verified_subset');
+    await revise();
+    assert.equal(await q('#studyFeedback').innerText(),'');
+    await field('outcome').selectOption('UNLISTED');
+    assert.equal(await field('delta').isDisabled(),true);
+    assert.equal(await field('delta').inputValue(),'');
+    assert.match(await label.innerText(),/不适用/);
+    await q('.study-remove').click();
+    await q('#studyAddEntity').click();
+    await field('type').selectOption('PX');
+    await field('count').fill('0');
+    await q('#studyRun').click();
+    assert.ok(['not_assessable','needs_correction'].includes(JSON.parse(await exportReview()).verdict));
+    console.log('PASS conditional bilingual delta labels, current feedback and no credit for absent PX 0');
+
+    await q('#import').click();
+    const load = async (id,name,data) => {
+      await q('#'+id).setInputFiles({name,mimeType:'application/octet-stream',buffer:Buffer.from(data)});
+      await p.waitForFunction(()=>!document.querySelector('#run').disabled);
+      assert.equal(await q('#studyRows section').count(),0);
+      assert.equal(await review.isVisible(),false);
+    };
+    const packed = readFileSync('examples/split.edi','utf8').replace(/[\r\n]/g,'');
+    await load('edi','packed.edi',packed);
+    await toggle.click();
+    await q('.study-pick').click();
+    assert.equal(await q('#raw button[data-segment]').count(),18);
+    assert.equal(await field('delta').isDisabled(),true);
+    assert.equal(await field('row').isDisabled(),true);
+    await q('#raw button[data-segment="10"]').click();
+    assert.equal(await field('segments').inputValue(),'10');
+    await load('csv','local.csv',readFileSync('examples/split.csv'));
+    await toggle.click();
+    await q('.study-pick').click();
+    for(const n of [16,10]) await q('#raw button[data-segment="'+n+'"]').click();
+    await q('#showcsv').click();
+    await q('#raw button[data-row="2"]').click();
+    await q('#studyPickDone').click();
+    assert.equal(await field('segments').inputValue(),'10,16');
+    assert.equal(await field('row').inputValue(),'2');
+    assert.equal(await q('#summary tr,#issues article,#tree button').count(),0);
+    assert.equal(await q('#download').isEnabled(),false);
+    assert.equal(await review.isVisible(),false);
+    await q('#studyOverall').selectOption('passed');
+    await q('#studyShipment').fill('SYN-A01');
+    await field('item').fill('00041');
+    await field('advised').fill('18');
+    await field('outcome').selectOption('MATCH');
+    await field('delta').fill('0');
+    await q('#studyRun').click();
+    assert.equal(JSON.parse(await exportReview()).verdict,'verified_subset');
+    await load('edi','invalid.edi','ZZ');
+    await toggle.click();
+    await q('.study-pick').click();
+    assert.equal(await q('#studyPickBar').isVisible(),false);
+    assert.match(await q('#studyFeedback').innerText(),/手填/);
+    assert.equal(await q('#download').isEnabled(),false);
+    console.log('PASS local packed EDI + CSV evidence, source replacement and malformed input');
+
+    const exercise = async seed => {
+      await q('#newExercise').click();
+      await q('#topic').selectOption('split');
+      await q('#seed').fill(seed);
+      await q('#generate').click();
+    };
+    await exercise('000001');
+    assert.equal(await q('#studyFeedback').textContent(),'');
+    await toggle.click();
+    await q('.study-pick').click();
+    await q('#raw button[data-segment="6"]').click();
+    await q('#studyPickDone').click();
+    await field('item').fill('00041');
+    await exercise('000001');
+    assert.equal(await field('segments').inputValue(),'6');
+    assert.equal(await field('item').inputValue(),'00041');
+    await toggle.click();
+    await q('#run').click();
+    assert.equal(await q('#download').isEnabled(),true);
+    await exercise('000002');
+    assert.equal(await review.isVisible(),false);
+    assert.equal(await q('#studyRows section').count(),0);
+    assert.equal(await q('#studyResults').textContent(),'');
+    assert.equal(await q('#download').isEnabled(),false);
+    assert.equal(await q('#summary tr,#issues article,#tree button').count(),0);
+    await toggle.click();
+    assert.equal(await field('segments').inputValue(),'');
+    assert.equal(await field('item').inputValue(),'');
+    assert.equal(await q('#raw .study-picked').count(),0);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(requests,[]);
+    console.log('PASS generated lesson picking, same-ID retention, new-ID reset and offline isolation');
+  } finally {
+    await browser.close();
+  }
+})().catch(e=>{console.error(e);process.exitCode=1});

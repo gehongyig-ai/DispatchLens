@@ -1,0 +1,38 @@
+{
+  "schema": "dispatchlens-claims/1",
+  "scope": "reconciliation",
+  "overall": "failed",
+  "entities": [],
+  "items": [
+    {
+      "key": "SYN-A01/SA:00041/PCE",
+      "advised": "18",
+      "outcome": "SHORT",
+      "delta": "-2",
+      "segments": [
+        10,
+        16
+      ],
+      "csv_row": 2
+    },
+    {
+      "key": "SYN-A01/SA:00052/PCE",
+      "advised": "3",
+      "outcome": "OVER",
+      "delta": "+1",
+      "segments": [
+        12
+      ],
+      "csv_row": 3
+    },
+    {
+      "key": "SYN-A01/BP:00093/KGM",
+      "advised": "0",
+      "outcome": "MISSING",
+      "delta": "-1.25",
+      "segments": [],
+      "csv_row": 4
+    }
+  ],
+  "blocker": null
+}

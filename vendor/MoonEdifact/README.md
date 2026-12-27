@@ -1,0 +1,5 @@
+# MoonEdifact · vendored subset
+
+Source [ShiChengxu/MoonEdifact 0.1.1](https://mooncakes.io/docs/ShiChengxu/MoonEdifact@0.1.1), Apache-2.0. Copyright and terms are preserved in LICENSE. This file was written by the DispatchLens contributors and replaces the upstream README for this local subset. Do not publish this folder as the full module.
+
+Archive SHA-256 763aeb186c3f8a017331224b4f816cf1dad4ef20d337c802e319e4526cc1a568. Unchanged files are api.mbt, envelope.mbt, envelope_model.mbt, lexer.mbt, model.mbt, syntax.mbt, moon.mod and LICENSE. The only changed upstream manifest is moon.pkg, which explicitly notes removal of the unused json import. Excluded upstream material includes report.mbt (old SDK JSON methods), examples, tests, CLI, API listings, test data, scripts and documentation. The subset provides byte-level parse and envelope functions. DispatchLens performs its own restricted header checks, packaging and reconciliation outside this directory. See ../../THIRD_PARTY.md for more details.

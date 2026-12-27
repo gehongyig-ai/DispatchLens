@@ -1,0 +1,249 @@
+{
+  "schema": "dispatchlens/1",
+  "profile": "DL-D96A/1",
+  "status": "passed",
+  "syntax": "passed",
+  "envelope": "passed",
+  "upstream_rules": "not_checked",
+  "business": "passed",
+  "reconciliation": "passed",
+  "shipment": "SYN-A01",
+  "messages": 1,
+  "segments": [
+    {
+      "segment": 1,
+      "start": 10,
+      "end": 61
+    },
+    {
+      "segment": 2,
+      "start": 62,
+      "end": 88
+    },
+    {
+      "segment": 3,
+      "start": 89,
+      "end": 107
+    },
+    {
+      "segment": 4,
+      "start": 108,
+      "end": 129
+    },
+    {
+      "segment": 5,
+      "start": 130,
+      "end": 138
+    },
+    {
+      "segment": 6,
+      "start": 139,
+      "end": 149
+    },
+    {
+      "segment": 7,
+      "start": 150,
+      "end": 162
+    },
+    {
+      "segment": 8,
+      "start": 163,
+      "end": 173
+    },
+    {
+      "segment": 9,
+      "start": 174,
+      "end": 190
+    },
+    {
+      "segment": 10,
+      "start": 191,
+      "end": 205
+    },
+    {
+      "segment": 11,
+      "start": 206,
+      "end": 222
+    },
+    {
+      "segment": 12,
+      "start": 223,
+      "end": 236
+    },
+    {
+      "segment": 13,
+      "start": 237,
+      "end": 249
+    },
+    {
+      "segment": 14,
+      "start": 250,
+      "end": 260
+    },
+    {
+      "segment": 15,
+      "start": 261,
+      "end": 277
+    },
+    {
+      "segment": 16,
+      "start": 278,
+      "end": 291
+    },
+    {
+      "segment": 17,
+      "start": 292,
+      "end": 305
+    },
+    {
+      "segment": 18,
+      "start": 306,
+      "end": 319
+    }
+  ],
+  "packages": [
+    {
+      "id": "001",
+      "parent": "",
+      "depth": 0,
+      "count": "2",
+      "package_type": "CT",
+      "cps": {
+        "segment": 5,
+        "start": 130,
+        "end": 138
+      },
+      "pac": {
+        "segment": 6,
+        "start": 139,
+        "end": 149
+      }
+    },
+    {
+      "id": "002",
+      "parent": "001",
+      "depth": 1,
+      "count": "1",
+      "package_type": "CT",
+      "cps": {
+        "segment": 7,
+        "start": 150,
+        "end": 162
+      },
+      "pac": {
+        "segment": 8,
+        "start": 163,
+        "end": 173
+      }
+    },
+    {
+      "id": "003",
+      "parent": "001",
+      "depth": 1,
+      "count": "1",
+      "package_type": "CT",
+      "cps": {
+        "segment": 13,
+        "start": 237,
+        "end": 249
+      },
+      "pac": {
+        "segment": 14,
+        "start": 250,
+        "end": 260
+      }
+    }
+  ],
+  "entities": {
+    "CT": 2
+  },
+  "lines": [
+    {
+      "cps": "002",
+      "line": "1",
+      "key": "SYN-A01/SA:00041/PCE",
+      "raw_quantity": "11",
+      "lin": {
+        "segment": 9,
+        "start": 174,
+        "end": 190
+      },
+      "qty": {
+        "segment": 10,
+        "start": 191,
+        "end": 205
+      }
+    },
+    {
+      "cps": "002",
+      "line": "2",
+      "key": "SYN-A01/SA:00052/PCE",
+      "raw_quantity": "3",
+      "lin": {
+        "segment": 11,
+        "start": 206,
+        "end": 222
+      },
+      "qty": {
+        "segment": 12,
+        "start": 223,
+        "end": 236
+      }
+    },
+    {
+      "cps": "003",
+      "line": "3",
+      "key": "SYN-A01/SA:00041/PCE",
+      "raw_quantity": "7",
+      "lin": {
+        "segment": 15,
+        "start": 261,
+        "end": 277
+      },
+      "qty": {
+        "segment": 16,
+        "start": 278,
+        "end": 291
+      }
+    }
+  ],
+  "totals": [
+    {
+      "key": "SYN-A01/SA:00041/PCE",
+      "actual": "18",
+      "expected": "18",
+      "delta": "0",
+      "csv_row": 2,
+      "outcome": "MATCH",
+      "rows": [
+        {
+          "segment": 10,
+          "start": 191,
+          "end": 205
+        },
+        {
+          "segment": 16,
+          "start": 278,
+          "end": 291
+        }
+      ]
+    },
+    {
+      "key": "SYN-A01/SA:00052/PCE",
+      "actual": "3",
+      "expected": "3",
+      "delta": "0",
+      "csv_row": 3,
+      "outcome": "MATCH",
+      "rows": [
+        {
+          "segment": 12,
+          "start": 223,
+          "end": 236
+        }
+      ]
+    }
+  ],
+  "issues": [],
+  "truncated": false
+}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@SCRIPT_HASH@'; style-src 'sha256-@STYLE_HASH@'; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DispatchLens · DESADV D.96A</title>
+<style>@STYLES@</style>
+</head>
+<body>
+<a href="#work" class="skip" data-en="Skip to review">跳到核对区</a>
+<template id="cube"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 18 5V15L10 19 2 15V5ZM2 5 10 9 18 5M10 9V19M6 3 14 7V10"/></svg></template>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+        <path d="M2 6 15 0l14 6-6 3-8-3-7 3 7 3 14-6v6L15 19 2 12zM2 15l10 5v7L2 22zm13 7 14-7v6L15 28zm0 8 14-7v3L15 32z"/>
+      </svg>DispatchLens
+    </div>
+    <div class="toolbar">
+      <h1 data-en="Despatch review">发货通知核对</h1><span class="protocol">DESADV D.96A</span>
+      <div class="tools">
+        <button id="theme" type="button" aria-label="切换到浅色外观" title="切换到浅色外观">浅色</button>
+        <button id="language">English</button>
+        <button id="download" disabled><svg viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg><span data-en="Export JSON">导出 JSON</span></button>
+        <button id="run"></button>
+      </div>
+    </div>
+  </header>
+  <aside>
+    <div class="label" data-en="Training files">实训案例</div>
+    <nav id="cases" aria-label="Cases"></nav>
+    <button id="newExercise" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><path d="M7 2 5 18M15 2l-2 16M2 7h16M2 13h16"/></svg><span data-en="Practice by ID">按题号练习</span></button>
+    <button id="import"><svg viewBox="0 0 20 20"><path d="M2 16V4h6l2 2h8v10H2Zm5-5h6m-3-3v6"/></svg><span data-en="Open local files">导入本地文件</span></button>
+    <div class="sidebarFoot">
+      <button id="rules"><svg viewBox="0 0 20 20"><path d="M3 4a2 2 0 0 1 2-2h11v16H5a2 2 0 0 1-2-2V4Zm0 12c0-2 1-2 3-2h10M7 6h5"/></svg><span data-en="Rules & privacy">规则与隐私</span></button>
+      <div class="offline"><i></i><span data-en="Offline · on device">离线 · 本机处理</span></div>
+      <small>MoonBit &nbsp; / &nbsp; v0.5.0</small>
+    </div>
+  </aside>
+  <main id="work" tabindex="-1">
+    <div class="headline"><div class="identity"><span id="caseid"></span><h2 id="name"></h2><code id="batch"></code></div>
+    <button id="toRaw" data-en="Source ↓">原文 ↓</button><div id="notice" role="status" aria-live="polite"></div></div>
+    <section id="studyResults" hidden aria-labelledby="studyResultTitle"></section>
+    <section id="files" hidden>
+      <label><b data-en="EDI · up to 1 MiB">EDI 文件 · 上限 1 MiB</b><input id="edi" type="file" accept=".edi,.txt"></label>
+      <label><b data-en="Optional CSV · 256 KiB max">可选 CSV · 上限 256 KiB</b><input id="csv" type="file" accept=".csv"></label>
+      <button id="clear" data-en="Remove CSV">移除清册</button>
+      <small data-en="Synthetic data only. A new EDI clears the CSV. Required header">仅限合成资料。更换 EDI 将移除旧清册。表头格式</small>
+      <code>shipment,scheme,item,unit,quantity</code>
+    </section>
+    <section id="goods" hidden>
+      <div class="bar"><h3 data-en="Shipment totals">整票数量核对</h3><small data-en="Advised − expected · No per-carton check">报文 − 清册 · 未核对各箱应装量</small></div>
+      <div id="summary" tabindex="0"></div>
+    </section>
+    <section id="issues" hidden></section>
+    <section id="left">
+      <div class="bar"><h3 id="section"></h3><small id="treefoot"></small></div>
+      <div id="task">
+        <div id="question"><h2 id="prompt"></h2><p id="guide"></p></div>
+        <details id="studyDetails" class="study-details">
+          <summary><span data-en="Practice worksheet">审单预判 · 自测底稿</span><span class="study-caption" data-en="Optional · write before check">可选 · 先做再核对</span></summary>
+          <p class="study-intro" data-en="Record your judgement first, then select source evidence. Only synthetic data; no identity or grades are collected.">先独立判断，再标记原文证据。仅限合成资料，不收集身份或成绩。</p>
+          <div class="study-main-fields">
+            <label for="studyScope" data-en="Review scope">核对范围</label>
+            <select id="studyScope"><option value="practice" data-en="Selected practice items">单项练习</option><option value="reconciliation" data-en="All discrepancy items">完整差异核对</option></select>
+            <label for="studyOverall" data-en="Your judgement">整单预判</label>
+            <select id="studyOverall"><option value="" data-en="Select…">请选择…</option><option value="passed" data-en="Pass">通过</option><option value="failed" data-en="Fail">不通过</option><option value="unknown" data-en="Unknown">无法判断</option><option value="unsupported" data-en="Unsupported">超出范围</option></select>
+          </div>
+          <label class="study-batch" for="studyShipment"><span data-en="Shipment ID (from BGM)">批次标识（查 BGM）</span><input id="studyShipment" type="text" maxlength="35" placeholder="SYN-…" autocomplete="off"></label>
+          <div id="studyRows"></div>
+          <div class="study-add"><button id="studyAddItem" type="button" data-en="+ Item">＋ 商品</button><button id="studyAddEntity" type="button" data-en="+ Packing count">＋ 包装数</button><button id="studyAddBlock" type="button" data-en="+ Blocking issue">＋ 阻塞问题</button></div>
+          <div class="study-submit"><button id="studyRun" type="button" data-en="Submit & review">提交预判并复盘</button><button id="studyClear" type="button" data-en="Clear worksheet">清空底稿</button></div>
+          <p id="studyFeedback" role="status" aria-live="polite" class="study-feedback"></p>
+        </details>
+        <div id="inputSheet">
+          <div class="bar"><h3 data-en="Manifest preview">预期清册</h3><code id="listname"></code><button id="preview"></button></div>
+          <div id="manifestPreview" tabindex="0"></div>
+        </div>
+        <div class="bar"><h3 data-en="Reading the message">读段速查</h3></div>
+        <dl>
+          <dt>CPS</dt><dd data-en="Follow the parent ID to find the packing level.">按父标识定位包装层级</dd>
+          <dt>PAC</dt><dd data-en="Separate the root declaration from physical packages.">区分根汇总与每层实体包装</dd>
+          <dt>LIN</dt><dd data-en="Match item ID and scheme, preserving leading zeros.">核对商品标识和编码类型，保留前导零</dd>
+          <dt>QTY+12</dt><dd data-en="Compare quantities by item and unit on leaf lines.">按商品与单位核对叶节点行的发货数量</dd>
+        </dl>
+      </div>
+      <div id="tree" hidden></div>
+    </section>
+  </main>
+  <section id="evidence">
+    <div class="bar"><h3 data-en="Source evidence">原文证据</h3><button id="toWork" data-en="Review ↑">核对区 ↑</button><div class="switch"><button id="showedi">EDI</button><button id="showcsv">CSV</button></div></div>
+    <div id="studyPickBar" hidden class="study-pick-bar"><span id="studyPickInfo" role="status" aria-live="polite"></span><button id="studyPickDone" type="button" data-en="Done ↑">完成返回 ↑</button></div>
+    <div class="fileline"><span id="filename"></span><span id="kind"></span></div>
+    <div id="raw" tabindex="0" aria-label="Source"></div>
+    <div id="position"></div>
+  </section>
+  <div class="status">
+    <span class="profile">DL-D96A/1</span>
+    <section id="layers" hidden></section>
+    <div id="pending" data-en="Review the source, then run the check.">先比对清册与原文，再开始核验。</div>
+    <span class="scope" data-en="Training only · No physical count">仅供实训 · 未清点实物</span>
+  </div>
+</div>
+<dialog id="exerciseDialog" aria-labelledby="exerciseTitle">
+  <div class="bar"><h2 id="exerciseTitle" data-en="Practice by ID">按题号练习</h2><button type="button" id="exerciseClose" data-en="Close">关闭</button></div>
+  <p data-en="Use the same topic and six digits to reopen the same synthetic exercise in DL1.">选定主题，输入六位数字。使用相同主题和题号，可在 DL1 题库复现同一组报文与清册。</p>
+  <form id="exerciseForm" novalidate>
+    <label><span data-en="Topic">主题</span><select id="topic">
+      <option value="split" data-en="Split cartons">分箱汇总</option>
+      <option value="units" data-en="Pieces and kilograms">件与千克</option>
+      <option value="packing" data-en="Pallet hierarchy">托盘层级</option>
+    </select></label>
+    <label><span data-en="Exercise ID">题号</span><input id="seed" type="text" inputmode="numeric" value="000001" autocomplete="off" aria-describedby="exerciseError"></label>
+    <p id="exerciseError" role="alert" hidden data-en="Enter exactly six digits from 0 to 9, for example 000001.">请输入恰好六位半角数字，例如 000001。</p>
+    <div class="exerciseGo"><small data-en="Changing exercises clears the current worksheet and results.">换题会清空当前底稿和结果。</small><button id="generate" type="submit" data-en="Open exercise">打开练习</button></div>
+  </form>
+  <section id="exerciseCurrent" hidden><span data-en="Current files">当前题目</span><code id="exerciseFiles"></code><button id="exerciseEDI" data-en="Save EDI">下载 EDI</button><button id="exerciseCSV" data-en="Save CSV">下载 CSV</button></section>
+</dialog>
+<dialog id="docs" aria-labelledby="docsTitle">
+  <div class="bar"><h2 id="docsTitle" data-en="Rules & privacy">规则与隐私</h2><form method="dialog"><button data-en="Close">关闭</button></form></div>
+  <details class="help" open>
+    <summary data-en="Rules, limits and data handling">术语、检查范围与数据处理</summary>
+    <p data-en="CPS links packing nodes. The root PAC declares immediate children. Other nodes each mark one CT carton or PX pallet. Only leaf LIN items with a single direct QTY+12 count. PCE and KGM stay separate.">CPS 串联包装节点。根 PAC 声明直接子包装数，非根各表示一箱 CT 或一托 PX。只计叶包装下紧邻 LIN 商品行的唯一 QTY+12 发货数量。PCE 件与 KGM 千克分开核对。</p>
+    <p data-en="One syntax-3 UNOA or ASCII-subset UNOB message, DESADV:D:96A:UN. Unsupported groups stop reconciliation. Byte spans start at zero and exclude the end. Segment 1 is UNB. UNA is not numbered.">只处理一条语法 3 的 UNOA 或 UNOB 可打印 ASCII 子集报文，限定 DESADV:D:96A:UN。遇到不支持的分组会停止对账。字节范围从 0 起，右端不含。UNB 为第 1 段，UNA 不编号。</p>
+    <p data-en="Only shipment totals are compared. If two cartons swap 10 and 8 pieces, both shipments total 18. Check the carton-level breakdown manually.">清册只按批次、商品标识和单位核对整票合计。例如，两箱分别装 10 件与 8 件，互换后合计仍为 18 件。核对各箱应装量需另查分箱计划。</p>
+    <p data-en="MoonEdifact checks syntax and envelope only. Its business rules remain not_checked. DispatchLens separately checks this teaching profile. A pass never certifies all of EDIFACT or verifies physical stock.">MoonEdifact 只检查语法与封套，其业务规则始终为未检查。DispatchLens 独立执行教学规则。通过仅表示限定检查通过，不能证明完整标准合规或实物相符。</p>
+    <p data-en="In a checked source, use ↑ and ↓ or Home and End, then Enter to trace the selected segment.">核验后，在原文段上用 ↑、↓、Home 或 End 移动，按 Enter 定位关联行。</p>
+    <p data-en="No uploads or local storage. Only open synthetic files. Reports include item and shipment IDs. Use the README for the CSV subset and limits.">文件只在本页内存中处理，不上传或写入浏览器存储。仅使用合成资料。导出的报告含商品和批次标识。CSV 格式和详细限制见 README。</p>
+  </details>
+  <footer><span data-en="Training only · No scanning, stock counting or customs filing">仅供实训 · 不支持扫码、实物清点或报关</span><span>MoonBit · 0.5.0</span></footer>
+  <details class="legal"><summary>MIT · MoonEdifact 0.1.1 · Apache-2.0</summary><pre>@LICENSES@</pre></details>
+</dialog>
+<noscript>请在支持 JavaScript 的现代浏览器中打开。 / Enable JavaScript in a modern browser.</noscript>
+<script type="module">@SCRIPT@</script>
+</body></html>

@@ -1,0 +1,19 @@
+{
+  "schema": "dispatchlens-claims/1",
+  "scope": "practice",
+  "overall": "failed",
+  "entities": [],
+  "items": [
+    {
+      "key": "SYN-B02/SA:00081/PCE",
+      "advised": "6",
+      "outcome": "OVER",
+      "delta": "2",
+      "segments": [
+        24
+      ],
+      "csv_row": 3
+    }
+  ],
+  "blocker": null
+}
