@@ -21,7 +21,7 @@ with zipfile.ZipFile(base) as z:
         ))
     for name in protected:
         assert (root/name).read_bytes() == old(name), "Changed protected file: "+name
-    assert (root/"moon.mod").read_bytes() == old("moon.mod").replace(b'version = "0.2.0"',b'version = "0.5.0"')
+    assert (root/"moon.mod").read_bytes() == old("moon.mod").replace(b'version = "0.2.0"',b'version = "0.6.3"')
     assert hashlib.sha256((root/"dist/validator.js").read_bytes()).hexdigest() == "7158a9181533cfd745d42cf7d27f0120fce81e056d0e3d6a86263b136be97605"
     with tempfile.TemporaryDirectory(prefix="dispatchlens-parity-") as directory:
         other = Path(directory)

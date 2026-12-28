@@ -1,0 +1,13 @@
+pkgtype(kind: "foreign_library")
+
+supported_targets = "+js"
+
+import {
+  "dispatchlens/validator" @base,
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)

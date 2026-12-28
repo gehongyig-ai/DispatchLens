@@ -1,0 +1,422 @@
+DispatchLens 0.6.2 · 2026-12-28 · Linux · Chromium 138.0.7204.0 · Playwright 1.62.1 · Node 24.24.0 · Moon 0.1.20261218
+Absolute project path normalized to ".". Baseline failures below are intentional reproductions.
+
+$ 0.6.1 clean extraction / node tests/cartons-ui.cjs
+PASS offline file:// · keyboard, A split +4/0/-4, plan rows 2–4, EDI #10/12/16, control, EN, theme, both JSON downloads
+PASS duplicate row and CPS traces, text-only rendering, size and UTF-8, input invalidation, pallet and distinct units
+PASS SKU 0903 -2/+2 vs control, mobile picking and source change, absent manifest, invalid EDI, no network or JS/CSP errors
+
+$ 0.6.1 clean extraction / node tests/brief-ui.cjs
+PASS keyboard, compact vs all, EDI+M/P sources, carton-only mismatch, exact JSON cells, removed plan
+PASS three manifest outcomes, bilingual blocked source, no stale batch or unsupported totals
+PASS unloaded, observed, invalid plan/manifest, malformed EDI, privacy and text-only DOM
+PASS 0903 swap -2/+2 in print vs matching control without shipment manifest
+PASS independent shipment and carton discrepancies together on the same brief
+PASS print renderer, all 87 rows despite diagnostic truncation, explicit empty state, mobile, no network or JS/CSP errors
+
+$ DL_HTML=_build/qa/clean/DispatchLens/DispatchLens.html node tests/evidence-ui.cjs (0.6.1 expected failure)
+P5 SYN-A01/SA:M000/PCE CPS #7 highlighted plan [ 2 ]
+AssertionError [ERR_ASSERTION]: carton evidence must highlight exactly the selected plan key
++ actual - expected
+
+  [
++   2
+-   5
+  ]
+
+    at evidence (./tests/evidence-ui.cjs:36:11)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async ./tests/evidence-ui.cjs:38:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [Array],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+$ node tests/evidence-ui.cjs (0.6.2)
+P5 SYN-A01/SA:M000/PCE CPS #7 highlighted plan [ 5 ]
+P6 SYN-A01/SA:M001/PCE CPS #7 highlighted plan [ 6 ]
+P41 SYN-A01/SA:M036/PCE CPS #7 highlighted plan [ 41 ]
+P42 SYN-A01/SA:M037/PCE CPS #7 highlighted plan [ 42 ]
+P81 SYN-A01/SA:M076/PCE CPS #7 highlighted plan [ 81 ]
+P82 SYN-A01/SA:M077/PCE CPS #7 highlighted plan [ 82 ]
+P88 SYN-A01/SA:M083/PCE CPS #7 highlighted plan [ 88 ]
+P5 SYN-A01/SA:M000/PCE CPS #7 highlighted plan [ 5 ]
+PASS 87 rows across three pages, keyboard, exact plan proof, shared CPS, QTY reset, brief, CLI bytes and offline mode
+
+$ DL_HTML=_build/qa/clean/DispatchLens/DispatchLens.html node tests/offline-audit.cjs (0.6.1 expected failure)
+PASS 5 deterministic stale-read races: case, manifest, plan, clear and replacement EDI
+PASS text-only rendering, unsafe markup, binary input, no partial results
+PASS 1 MiB EDI, 256 KiB manifest and plan accepted for processing, plus one byte rejected
+PASS Chromium 2x visual zoom: keyboard open, show-all and return focus
+AssertionError [ERR_ASSERTION]: Tab must reach the horizontally scrollable evidence table
+    at ./tests/offline-audit.cjs:87:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+$ node tests/offline-audit.cjs (0.6.2)
+PASS 5 deterministic stale-read races: case, manifest, plan, clear and replacement EDI
+PASS text-only rendering, unsafe markup, binary input, no partial results
+PASS 1 MiB EDI, 256 KiB manifest and plan accepted for processing, plus one byte rejected
+PASS Chromium 2x visual zoom: keyboard open, show-all and return focus
+PASS 640 CSS px at 2x density, 320px English brief, keyboard evidence scroll, reverse Tab, Escape, no external requests or errors
+
+$ sh verify.sh
+Finished. moon: ran 3 tasks, now up to date
+Artifacts:
+  dispatchlens/validator  js  ./_build/js/release/build/dispatchlens/validator/validator.js
+Warning: [0020]
+     ╭─[ ./worksheet/review.mbt:842:7 ]
+     │
+ 842 │       max_nesting_depth=24,
+     │       ────────┬────────  
+     │               ╰────────── Warning (deprecated): 
+─────╯
+Warning: [0020]
+     ╭─[ ./worksheet/review.mbt:847:7 ]
+     │
+ 847 │       max_nesting_depth=12,
+     │       ────────┬────────  
+     │               ╰────────── Warning (deprecated): 
+─────╯
+Finished. moon: ran 2 tasks, now up to date (2 warnings, 0 errors)
+Artifacts:
+  dispatchlens/worksheet  js  ./worksheet/_build/js/release/build/worksheet.js
+Finished. moon: ran 2 tasks, now up to date
+Artifacts:
+  dispatchlens/validator/preview  js  ./_build/js/release/build/dispatchlens/validator/preview/preview.js
+Finished. moon: ran 2 tasks, now up to date
+Artifacts:
+  dispatchlens/generator  js  ./generator/_build/js/release/build/generator.js
+Finished. moon: ran 2 tasks, now up to date
+Artifacts:
+  dispatchlens/validator/cartons  js  ./_build/js/release/build/dispatchlens/validator/cartons/cartons.js
+Total tests: 4, passed: 4, failed: 0.
+✔ two cartons, mixed and split items with preserved zeros (140.087626ms)
+✔ nested pallets, exact fractional quantity and distinct units (139.02932ms)
+✔ decimal comma selected by UNA (161.439843ms)
+✔ CRLF spans slice the original bytes (122.440646ms)
+✔ different schemes never merge (109.90375ms)
+✔ custom element delimiter and UNOB (96.498924ms)
+✔ explicitly absent optional UNA (111.237011ms)
+✔ zero padding in counts and quantities (115.865855ms)
+✔ bad UNT (93.570716ms)
+✔ bad UNZ (127.448896ms)
+✔ bad reference (115.184468ms)
+✔ second message (125.334501ms)
+✔ unsupported syntax (142.967734ms)
+✔ version (263.11662ms)
+✔ orphan (112.875771ms)
+✔ self parent (129.682497ms)
+✔ two node cycle (175.707501ms)
+✔ duplicate (140.224127ms)
+✔ conflict (138.766588ms)
+✔ forward (171.932732ms)
+✔ second root (169.918876ms)
+✔ bad root count (189.689868ms)
+✔ bad root type (202.628771ms)
+✔ zero packages (221.00532ms)
+✔ unrecognized packaging (214.514657ms)
+✔ multiple physical units (385.190795ms)
+✔ missing PAC (215.674821ms)
+✔ package quantity (145.410834ms)
+✔ repeated PAC (202.082201ms)
+✔ nonleaf line (177.797252ms)
+✔ no CPS (153.867743ms)
+✔ duplicate line (204.109292ms)
+✔ missing quantity (175.88039ms)
+✔ repeated quantity (92.007114ms)
+✔ unknown component (113.290564ms)
+✔ unknown unit (142.428078ms)
+✔ missing unit (106.15898ms)
+✔ fractional pieces (221.057007ms)
+✔ qualifier 11 (115.272346ms)
+✔ qualifier 21 (119.984773ms)
+✔ qualifier 52 (119.083174ms)
+✔ qualifier 59 (105.118299ms)
+✔ DGS interrupts LIN (115.114844ms)
+✔ SGP interrupts LIN (104.044621ms)
+✔ LOC interrupts LIN (104.972908ms)
+✔ PCI interrupts LIN (114.247833ms)
+✔ ZZZ interrupts LIN (112.824728ms)
+✔ bad number 0 (151.716419ms)
+✔ bad number -1 (145.63957ms)
+✔ bad number 1,5 (140.146328ms)
+✔ bad number 1.2345 (124.751457ms)
+✔ bad number 1E3 (117.344945ms)
+✔ bad number 9999999999999999 (195.699959ms)
+✔ sum overflow (297.574809ms)
+✔ parse failure cannot pass through (184.808286ms)
+✔ short, excess and missing (186.088188ms)
+✔ unlisted item (151.321704ms)
+✔ CSV_HEADER (119.502086ms)
+✔ CSV_FIELDS (122.98769ms)
+✔ CSV_SHIPMENT (160.977351ms)
+✔ CSV_DUPLICATE (120.470424ms)
+✔ CSV_QUANTITY (135.523255ms)
+✔ stable CLI and library results (182.252449ms)
+✔ conservation property across 17 distinct splits (19.820712ms)
+✔ human reports (262.99379ms)
+✔ invalid file and usage never emit bogus JSON (231.325559ms)
+✔ extra UNB data is out of scope (212.952795ms)
+✔ invalid second leaf cannot expose partial data (109.176519ms)
+✔ manifest unit mismatch is never a subtraction across units (114.754421ms)
+✔ network APIs absent from CLI and generated module (1.442516ms)
+✔ budget violation is an operational error (94.40956ms)
+✔ upstream envelope diagnostics saturation propagates to top-level flag (104.995563ms)
+✔ signed deltas, CSV row and direct source references (144.456269ms)
+✔ no subtraction for an unlisted key (133.977221ms)
+✔ root count classroom exercise (119.785253ms)
+✔ UNB ABC:XYZ (112.048853ms)
+✔ UNB 26:09 (109.249681ms)
+✔ UNB 261227:09 (109.242339ms)
+✔ UNB 261227:A112 (128.297424ms)
+✔ UNB 261227:2360 (163.624864ms)
+✔ UNB 261227:2400 (107.626747ms)
+✔ UNB party 35/36 DEMOSELLER (220.963007ms)
+✔ UNB party 35/36 DEMOBUYER (358.810741ms)
+✔ require DTM (95.860434ms)
+✔ DTM 137, leap days and invalid dates (1242.171564ms)
+✔ line leading zeros cannot bypass duplicate check (107.533302ms)
+✔ parser budget R_SEGMENT_BYTES (92.650361ms)
+✔ parser budget R_ELEMENTS (99.627796ms)
+✔ parser budget R_COMPONENTS (79.979942ms)
+✔ exact signed delta beyond JS safe integer in scaled domain (96.158352ms)
+ℹ tests 90
+ℹ suites 0
+ℹ pass 90
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14450.353527
+✔ legacy manifest compares shipment totals only: swapping 10/8 and 8/10 stays a match (28.012106ms)
+✔ strict legacy CSV rejects an extra carton field instead of claiming carton-level agreement (8.494727ms)
+✔ single missing piece localizes both quantity spans and the original manifest row (2.918851ms)
+✔ orphan carton blocks all reconciliation and points at the undeclared parent reference (2.263773ms)
+✔ per-pack qualifier never becomes shipment quantity (2.508682ms)
+✔ decimal comma, thousandths and raw leading zeros survive reconciliation (2.250503ms)
+✔ reject unrepresentable or out-of-profile quantity 0.0001 (3.436411ms)
+✔ reject unrepresentable or out-of-profile quantity 0000000000000001 (0.970753ms)
+✔ reject unrepresentable or out-of-profile quantity ?+1 (1.217226ms)
+✔ reject unrepresentable or out-of-profile quantity 1. (1.543497ms)
+✔ reject unrepresentable or out-of-profile quantity 0.000 (1.135853ms)
+✔ maximal signed 64-bit thousandths aggregate is accepted exactly (3.631065ms)
+✔ one thousandth above the maximal aggregate is stopped at the first overflowing line (4.915471ms)
+✔ public CLI modes, bytes and exit codes (1874.363094ms)
+✔ non-file, byte limit, bad UTF-8 are I/O failures, no JSON stdout (377.158608ms)
+✔ order-independent plan, CRLF and preserved leading zeros (4.364561ms)
+✔ same carton same item, multiple LIN lines contribute once (3.01093ms)
+✔ same item and carton with different units cannot cancel (2.240854ms)
+✔ scheme and item are literal and significant (4.155956ms)
+✔ strict decimal grammar, unicode and limit cases (18.26875ms)
+✔ duplicate annotations and late invalid row cancel partial grades (1.322945ms)
+✔ unplanned carton, group parent and pallet leaf (2.350604ms)
+✔ comma EDI, plan dot, exact decimal and signed 64-bit bounds (1.494843ms)
+✔ malformed EDI and wrong QTY qualifier never receive a grade (2.368561ms)
+✔ DL1 independent carton evidence / split (181.045069ms)
+✔ DL1 independent carton evidence / units (68.463395ms)
+✔ DL1 independent carton evidence / packing (28.462595ms)
+✔ Int64 aggregate upper boundary and overflow are safe across the plan entry (3.474058ms)
+✔ split discrepancies survive a perfect whole-shipment match (238.452815ms)
+✔ control, no plan, supplied empty plan are distinct (12.062005ms)
+✔ 0903 same 18, swapped and control (14.058406ms)
+✔ reject duplicate without partial match (6.68604ms)
+✔ reject unknown without partial match (5.681496ms)
+✔ reject root without partial match (5.99531ms)
+✔ reject wrong shipment without partial match (7.459777ms)
+✔ reject unit without partial match (2.548662ms)
+✔ reject fractional piece without partial match (1.737029ms)
+✔ reject zero without partial match (1.331187ms)
+✔ reject header without partial match (9.721978ms)
+✔ nested pallet: independent units, decimal precision, no pallet claims (18.967219ms)
+✔ invalid source blocks comparison (7.302661ms)
+✔ exercise CLI replay split (619.592316ms)
+✔ exercise CLI replay units (410.791387ms)
+✔ exercise CLI replay packing (324.144657ms)
+✔ CLI rejects malformed IDs and unknown topics without generating files (671.85628ms)
+✔ preview returns only source coordinates on packed, CRLF, released and invalid input (33.853032ms)
+✔ learner fixture SKU 0903 plan (22.606864ms)
+✔ learner fixture SKU 0903 swap (3.300697ms)
+✔ DL1 validates six ASCII digits and the topic, without coercion (2.371776ms)
+✔ DL1 replay and stable payload / split (4.421457ms)
+✔ DL1 evidence, manifest and worksheet / split / 34 seeds (532.66762ms)
+✔ DL1 replay and stable payload / units (0.771964ms)
+✔ DL1 evidence, manifest and worksheet / units / 34 seeds (238.096624ms)
+✔ DL1 replay and stable payload / packing (3.72733ms)
+✔ DL1 evidence, manifest and worksheet / packing / 34 seeds (136.206093ms)
+✔ inconsistent report rejected: business passed despite syntax failure (24.430494ms)
+✔ inconsistent report rejected: business passed despite envelope failure (2.893373ms)
+✔ inconsistent report rejected: missing message (3.153766ms)
+✔ inconsistent report rejected: different shipment from all item keys (4.263388ms)
+✔ inconsistent report rejected: passed overall despite failed reconciliation (3.907832ms)
+✔ inconsistent report rejected: missing discrepancy diagnostics (2.227228ms)
+✔ inconsistent report rejected: diagnostic outside source (14.035082ms)
+✔ inconsistent report rejected: lines present without packaging (1.780415ms)
+✔ inconsistent report rejected: root declaration differs from actual child count (6.528212ms)
+✔ inconsistent report rejected: undeclared parent (6.419669ms)
+✔ inconsistent report rejected: undeclared item container (1.634764ms)
+✔ inconsistent report rejected: line number alias (2.046606ms)
+✔ inconsistent report rejected: missing LIN source (1.04162ms)
+✔ inconsistent report rejected: forged CPS byte offset (1.593052ms)
+✔ inconsistent report rejected: matching yet negative QTY spans (1.390587ms)
+✔ inconsistent report rejected: CSV outside contiguous data rows (1.622916ms)
+✔ inconsistent report rejected: zero quantity marked MISSING (1.3992ms)
+✔ blocker and claim cannot agree on a segment outside the message (3.642962ms)
+✔ legacy complete report accepted: docs/discrepancy.json (2.61298ms)
+✔ legacy complete report accepted: docs/pallet.json (2.123201ms)
+✔ legacy complete report accepted: fixtures/report-c.json (1.673843ms)
+✔ legacy complete report accepted: fixtures/report-b.json (1.582266ms)
+✔ CLI shows the true blocker source, not the submitted segment (330.380259ms)
+✔ CLI cannot verify a guess of zero for an unspecified package type (307.812678ms)
+✔ CLI does not grade an item when malformed manifest prevents comparison (248.381083ms)
+✔ CLI never accepts a manifest discrepancy as a blocker after diagnostic truncation (298.521654ms)
+✔ blockers require recognized business codes with matching scope and location (2.669565ms)
+✔ synchronized but impossible source lengths do not support a positive verdict (10.662816ms)
+✔ fixture a-novice (109.71346ms)
+✔ fixture b-mixed (17.28443ms)
+✔ fixture b-direction (10.284436ms)
+✔ fixture c-missed (15.861755ms)
+✔ fixture c-exact (59.772541ms)
+✔ fixture c-wrong-evidence (3.051701ms)
+✔ fixture d-blocker (1.785202ms)
+✔ old validator immutable (8.235157ms)
+✔ evidence sorted and deduplicated (13.09924ms)
+✔ empty and partial evidence cannot pass (30.573738ms)
+✔ missing row is named without fake EDI source (6.31411ms)
+✔ wrong CSV row is not correct proof (3.519026ms)
+✔ duplicate targets rejected (2.960955ms)
+✔ duplicate JSON properties rejected (2.637707ms)
+✔ scientific and fourth decimal rejected (8.461277ms)
+✔ explicit null required and extra fields rejected (0.824703ms)
+✔ unsupported manifest no full verdict (1.245198ms)
+✔ structural error no fake quantities (0.78951ms)
+✔ truncated report no full verdict (2.282792ms)
+✔ subset not full audit (1.855478ms)
+✔ integer evidence out of range or fractional rejected (16.913481ms)
+✔ input limit and unknown scope (3.361178ms)
+✔ possible cause not guessed without mathematical proof (3.3762ms)
+✔ matched items require explicit claims for full audit (15.96438ms)
+✔ reject incoherent: foreign profile (9.394494ms)
+✔ reject incoherent: unknown status (5.939305ms)
+✔ reject incoherent: duplicate total (7.556734ms)
+✔ reject incoherent: duplicate source index (6.399289ms)
+✔ reject incoherent: invalid evidence index (3.732067ms)
+✔ reject incoherent: forged source offset (8.813848ms)
+✔ reject incoherent: wrong row uniqueness (13.901169ms)
+✔ reject incoherent: missing evidence (0.860648ms)
+✔ reject incoherent: incorrect total and delta (0.661567ms)
+✔ reject incoherent: incorrect delta (1.566852ms)
+✔ reject incoherent: incorrect outcome (1.595556ms)
+✔ reject incoherent: wrong package count (2.592909ms)
+✔ reject incoherent: mismatched evidence (1.846805ms)
+✔ reject incoherent: missing truncation flag (0.979847ms)
+✔ reject incoherent: incomplete observed totals (0.695438ms)
+✔ actual no-manifest report supports observed practice (28.32117ms)
+✔ actual bad manifest cannot yield full comparison (4.856332ms)
+✔ actual malformed message cannot award item verification (1.136343ms)
+ℹ tests 125
+ℹ suites 0
+ℹ pass 125
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2576.360945
+
+$ node tests/browser.cjs
+Chromium 138.0.7204.0 · offline file:// · isolated HTML with inline ESM
+PASS A prediction, source ↔ tree, totals, CSV highlighting and JSON equality
+PASS B nested units, C shortages, D declaration error, reset, bilingual reports and downloads
+PASS imports, CRLF, absent/empty CSV, old result invalidation, unsupported and unknown
+PASS field span, binary error, text-only DOM, encoding, size, narrow screen and zero network requests
+
+$ node tests/ux.cjs
+PASS 1280x800: all discrepancy rows visible; keyboard skip and case/check actions {"rows":[{"top":199,"bottom":237,"left":205,"right":802},{"top":237,"bottom":275,"left":205,"right":802},{"top":275,"bottom":313,"left":205,"right":802}],"work":{"top":56,"bottom":760,"left":188,"right":819.203125},"issuesBottom":457,"treeTop":499}
+PASS keyboard source navigation Home/End/arrows, Enter trace, Tab exit and modal focus
+PASS 390x844 Chinese & English, no horizontal overflow, bidirectional source focus, failed-root safe state [{"left":15,"right":375,"width":360},{"left":15,"right":375,"width":360},{"left":15,"right":375,"width":360}]
+PASS offline browser: zero external requests, no JS/CSP errors
+
+$ node tests/theme.cjs
+PASS Graphite 13 sampled text/button contrast pairs; minimum 5.58:1 [{"name":"action","ratio":17.93},{"name":"theme switch","ratio":11.38},{"name":"selected case","ratio":6.82},{"name":"heading","ratio":14.04},{"name":"secondary","ratio":8.03},{"name":"normal quantity","ratio":9.47},{"name":"short delta","ratio":5.58},{"name":"over delta","ratio":10.27},{"name":"missing result","ratio":8.27},{"name":"source","ratio":15.45},{"name":"active evidence","ratio":9.06},{"name":"selected trace","ratio":6.41},{"name":"status","ratio":8.75}]
+PASS Paper 13 sampled text/button contrast pairs; minimum 5.56:1 [{"name":"action","ratio":7.64},{"name":"theme switch","ratio":12.77},{"name":"selected case","ratio":6.78},{"name":"heading","ratio":15.24},{"name":"secondary","ratio":6.33},{"name":"normal quantity","ratio":13.12},{"name":"short delta","ratio":5.56},{"name":"over delta","ratio":6.31},{"name":"missing result","ratio":6.46},{"name":"source","ratio":14.21},{"name":"active evidence","ratio":7.83},{"name":"selected trace","ratio":7.64},{"name":"status","ratio":6.07}]
+PASS 1440×900 matched and mismatch states, responsive width
+PASS 1280 rows [[199,237],[237,275],[275,313]]
+PASS 1280×800 matched and mismatch states, responsive width
+PASS mobile critical controls at least 40px [["#run",40],["#download",40],["#theme",40],["#language",40],["#import",40],["#rules",40],["#cases button",40],["#toRaw",40],["#toWork",40],["#raw button",40]]
+PASS 390×844 matched and mismatch states, responsive width
+PASS same report download and navigation state across theme changes; no persistence, external requests, JS/CSP errors
+
+$ node tests/glass.cjs
+PASS glass controls: directional glint without inline style, 40px targets at four widths, pressed transform, no-motion fallback, reduced-transparency and forced-color degradation, opaque evidence, preserved result and zero external requests/errors
+
+$ node tests/worksheet-ui.cjs
+PASS clean direct reports and worksheet browser/CLI exact JSON parity
+PASS mobile source picking, focus return, reset, 40px controls, offline with zero errors
+
+$ node tests/study-regression.cjs
+PASS blocker evidence #8 → #6, byte-stable recheck and folded draft retention
+PASS conditional bilingual delta labels, current feedback and no credit for absent PX 0
+PASS local packed EDI + CSV evidence, source replacement and malformed input
+PASS generated lesson picking, same-ID retention, new-ID reset and offline isolation
+
+$ node tests/exercise-ui.cjs
+PASS DL1-split-000001 EDI/CSV and JSON byte-identical to CLI, status passed
+PASS DL1-split-000002 EDI/CSV and JSON byte-identical to CLI, status failed
+PASS DL1-units-000000 EDI/CSV and JSON byte-identical to CLI, status failed
+PASS DL1-units-999999 EDI/CSV and JSON byte-identical to CLI, status passed
+PASS DL1-packing-000007 EDI/CSV and JSON byte-identical to CLI, status passed
+PASS DL1-packing-000000 EDI/CSV and JSON byte-identical to CLI, status failed
+PASS beginner walkthrough split 000002, adverse claim OVER +2, exact QTY and CSV sources
+PASS SKU 0903 plan and swap, shipment-only scope, responsive, keyboard, offline, no script or CSP errors
+
+$ node tests/cartons-ui.cjs
+PASS offline file:// · keyboard, A split +4/0/-4, plan rows 2–4, EDI #10/12/16, control, EN, theme, both JSON downloads
+PASS duplicate row and CPS traces, text-only rendering, size and UTF-8, input invalidation, pallet and distinct units
+PASS SKU 0903 -2/+2 vs control, mobile picking and source change, absent manifest, invalid EDI, no network or JS/CSP errors
+
+$ node tests/brief-ui.cjs
+PASS keyboard, compact vs all, EDI+M/P sources, carton-only mismatch, exact JSON cells, removed plan
+PASS three manifest outcomes, bilingual blocked source, no stale batch or unsupported totals
+PASS unloaded, observed, invalid plan/manifest, malformed EDI, privacy and text-only DOM
+PASS 0903 swap -2/+2 in print vs matching control without shipment manifest
+PASS independent shipment and carton discrepancies together on the same brief
+PASS print renderer, all 87 rows despite diagnostic truncation, explicit empty state, mobile, no network or JS/CSP errors
+
+$ python3 tests/jsc-audit.py
+JavaScriptCore 2.54.3
+PASS validator examples/split.edi None passed identical CLI JSON
+PASS validator examples/split.edi examples/split.csv passed identical CLI JSON
+PASS validator examples/split.edi examples/discrepancy.csv failed identical CLI JSON
+PASS validator examples/root-count.edi examples/pallet.csv failed identical CLI JSON
+PASS cartons examples/split.edi None not_requested identical CLI JSON
+PASS cartons examples/split.edi fixtures/split-cartons-match.csv passed identical CLI JSON
+PASS cartons examples/split.edi fixtures/split-cartons.csv failed identical CLI JSON
+PASS cartons fixtures/0903-swap.edi fixtures/0903-cartons.csv failed identical CLI JSON
+PASS cartons examples/root-count.edi fixtures/pallet-cartons.csv not_checked identical CLI JSON
+
+$ python3 tests/parity-061.py <0.6.1 ZIP>
+PASS 147 identical original files vs 0.6.1. Changes: ['CHANGELOG.md', 'DispatchLens.html', 'README.md', 'docs/DEVELOPMENT.md', 'docs/START-HERE.md', 'moon.mod', 'package_release.py', 'tests/release-compare.py', 'web/brief.css', 'web/brief.js', 'web/cartons.js', 'web/shell.html']
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens --json examples/split.edi examples/split.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens --zh examples/split.edi examples/discrepancy.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens --en examples/root-count.edi examples/pallet.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens-cartons --json examples/split.edi fixtures/split-cartons.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens-cartons --json examples/split.edi fixtures/split-cartons-match.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens-cartons --json examples/split.edi
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens-cartons --zh fixtures/0903-swap.edi fixtures/0903-cartons.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens-cartons --en fixtures/0903-plan.edi fixtures/0903-cartons.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens-review --json fixtures/claims-c-exact.json examples/split.edi examples/discrepancy.csv
+PASS stdout, stderr and exit vs 0.6.1 dispatchlens-exercise --json split 000002
+
+Local display for WebKitGTK unavailable. Xorg log excerpt
+
+[  1938.841] (EE) Cannot establish any listening sockets - Make sure an X server isn't already running(EE) 
+[  1938.841] (EE) 

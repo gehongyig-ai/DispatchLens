@@ -1,0 +1,36 @@
+#planEditor{width:min(860px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:20px 22px;line-height:1.55}
+#planEditor[open]{display:flex;flex-direction:column}
+#planEditor::backdrop{background:#101b1feb}
+#planEditor .edit-head,.edit-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#editTitle{font-size:18px;letter-spacing:normal}
+#editBatch{font-size:14px;overflow-wrap:anywhere}
+#editHelp,#planEditor small{font-size:13px;color:var(--mid)}
+#editHelp{margin:6px 0 14px}
+#editRows{overflow:auto;overscroll-behavior:contain;min-height:100px;padding:3px}
+.plan-entry{display:grid;grid-template-columns:1fr .9fr 1.25fr 1fr 1.05fr auto;align-items:end;gap:8px;min-width:0;border:0;border-top:1px solid var(--rule);padding:4px 0 14px;margin:0}
+.plan-entry legend{font-size:13px;color:var(--accent);padding-right:9px;font-weight:600}
+.plan-entry label{display:grid;gap:3px;min-width:0;font-size:13px}
+.plan-entry :is(select,textarea){font:16px/1.4 var(--mono);height:42px;border:1px solid var(--rule);border-radius:6px;color:var(--ink);background:var(--tint);padding:8px;resize:none;min-width:0;width:100%;scroll-margin:10px}
+.plan-entry textarea{overflow:auto;white-space:pre}
+#planEditor button{min-height:42px;border:1px solid var(--rule);border-radius:6px;font-size:14px}
+#planEditor button:disabled{cursor:default;opacity:.5}
+#planEditor :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#planEditor [aria-invalid]{border-color:var(--red)}
+#editError{font-size:14px;color:var(--red);padding:6px 0;overflow-wrap:anywhere}
+#editAdd{margin-right:auto}
+#planEditor #editApply,#ctCSV{background:var(--accent);color:var(--paper);border-color:transparent;font-weight:600}
+.edit-bottom{border-top:1px solid var(--rule);padding-top:10px}
+.edit-bottom small{display:block;margin-top:6px}
+@media(max-width:720px){
+ #planEditor{padding:14px}
+ .plan-entry{grid-template-columns:1fr 1fr;gap:7px}
+ .plan-entry button{justify-self:end}
+ #planEditor button{padding:4px 7px;font-size:13px}
+ .edit-tools{gap:4px}
+}
+@media(max-height:510px){
+ #planEditor{max-height:98dvh}
+ #planEditor[open]{display:block}
+ #planEditor:not([open]){display:none}
+ #editRows{overflow:visible}
+}

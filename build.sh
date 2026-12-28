@@ -21,4 +21,6 @@ moon build ./preview --frozen --target js --release --warn-list -27
 cp _build/js/release/build/dispatchlens/validator/preview/preview.js dist/preview.js
 (cd generator && moon build --frozen --target js --release)
 cp generator/_build/js/release/build/generator.js dist/generator.js
+moon build ./cartons --frozen --target js --release --warn-list -27
+cp _build/js/release/build/dispatchlens/validator/cartons/cartons.js dist/cartons.js
 node web/bundle.mjs

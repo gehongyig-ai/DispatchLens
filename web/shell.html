@@ -35,12 +35,13 @@
     <div class="sidebarFoot">
       <button id="rules"><svg viewBox="0 0 20 20"><path d="M3 4a2 2 0 0 1 2-2h11v16H5a2 2 0 0 1-2-2V4Zm0 12c0-2 1-2 3-2h10M7 6h5"/></svg><span data-en="Rules & privacy">规则与隐私</span></button>
       <div class="offline"><i></i><span data-en="Offline · on device">离线 · 本机处理</span></div>
-      <small>MoonBit &nbsp; / &nbsp; v0.5.0</small>
+      <small>MoonBit &nbsp; / &nbsp; v0.6.3</small>
     </div>
   </aside>
   <main id="work" tabindex="-1">
     <div class="headline"><div class="identity"><span id="caseid"></span><h2 id="name"></h2><code id="batch"></code></div>
-    <button id="toRaw" data-en="Source ↓">原文 ↓</button><div id="notice" role="status" aria-live="polite"></div></div>
+    <button id="toRaw" data-en="Source ↓">原文 ↓</button><div id="notice" role="status" aria-live="polite"></div>
+    <button id="briefButton" aria-haspopup="dialog" hidden data-en="Review brief">核对简报</button></div>
     <section id="studyResults" hidden aria-labelledby="studyResultTitle"></section>
     <section id="files" hidden>
       <label><b data-en="EDI · up to 1 MiB">EDI 文件 · 上限 1 MiB</b><input id="edi" type="file" accept=".edi,.txt"></label>
@@ -50,8 +51,26 @@
       <code>shipment,scheme,item,unit,quantity</code>
     </section>
     <section id="goods" hidden>
-      <div class="bar"><h3 data-en="Shipment totals">整票数量核对</h3><small data-en="Advised − expected · No per-carton check">报文 − 清册 · 未核对各箱应装量</small></div>
+      <div class="bar"><h3 data-en="Shipment totals">整票数量核对</h3><small data-en="Advised − expected">报文 − 清册</small><button id="cartonOpen" aria-expanded="false" aria-controls="cartonPanel"></button></div>
       <div id="summary" tabindex="0"></div>
+    </section>
+    <section id="cartonPanel" hidden aria-label="逐箱计划 / Carton plan">
+      <div class="bar"><h3 data-en="Carton plan">逐箱计划</h3><span id="cartonState" role="status"></span></div>
+      <div class="ct-actions">
+        <button id="ctEdit" aria-haspopup="dialog" data-en="Enter expected plan">手填预期计划</button>
+        <button id="ctCSV" hidden data-en="Save plan CSV">导出计划 CSV</button>
+        <button id="pickPlan" data-en="Open plan CSV">导入计划 CSV</button>
+        <input hidden type="file" accept=".csv" id="planFile" aria-label="Plan CSV"/>
+        <button id="ctSwap" data-en="Mismatch demo">错配示例</button>
+        <button id="ctMatch" data-en="Match demo">相符示例</button>
+        <button id="ctClear" data-en="Remove plan">移除计划</button>
+        <button id="ctExport" data-en="Export carton JSON">导出逐箱 JSON</button>
+      </div>
+      <p id="ctHint"></p>
+      <div id="ctError" role="alert" hidden></div>
+      <div id="ctRows"></div>
+      <div id="ctPage" hidden><button id="ctPrev" data-en="Previous">上一页</button><span id="ctIndex"></span><button id="ctNext" data-en="Next">下一页</button></div>
+      <pre id="ctProof" hidden tabindex="0" aria-live="polite"></pre>
     </section>
     <section id="issues" hidden></section>
     <section id="left">
@@ -102,6 +121,29 @@
     <span class="scope" data-en="Training only · No physical count">仅供实训 · 未清点实物</span>
   </div>
 </div>
+<section id="brief" role="dialog" aria-modal="true" aria-label="核对简报 / Review brief" hidden>
+  <div id="briefTools">
+    <label><input type="checkbox" id="briefAll"><span data-en="Include all rows">列出全部明细</span></label>
+    <button id="briefPrint" data-en="Print / Save PDF">打印 / 存为 PDF</button>
+    <button id="briefClose" data-en="Close">关闭</button>
+    <p data-en="Use A4 and disable browser headers and footers to hide the local path.">建议用 A4 纸，关闭浏览器页眉和页脚，避免打印本地路径。</p>
+  </div>
+  <article id="paper" lang="zh-Hans"></article>
+</section>
+<dialog id="planEditor" aria-labelledby="editTitle" aria-describedby="editHelp">
+  <div class="edit-head"><h2 id="editTitle" data-en="Expected carton plan">手填预期计划</h2><code id="editBatch"></code></div>
+  <p id="editHelp" data-en="Use an independent synthetic plan. Enter expected quantities, not the values in the message. One row per carton, item and unit. Keep leading zeros.">请按独立的合成计划填写预期数量，不要照抄报文实发量。同箱同商品同单位只填一行，保留编号前导零。</p>
+  <div id="editRows"></div>
+  <div class="edit-bottom">
+    <div id="editError" tabindex="-1" role="alert" hidden></div>
+    <div class="edit-tools">
+      <button id="editAdd" data-en="+ Add row">＋ 添加一行</button>
+      <button id="editCancel" data-en="Cancel">取消</button>
+      <button id="editApply" data-en="Apply and check">应用并核对</button>
+    </div>
+    <small data-en="Replaces the active plan on this page. Save CSV before switching files. Cancel keeps the previous plan.">应用会替换本页计划。换单前请导出 CSV，取消则保留原计划。</small>
+  </div>
+</dialog>
 <dialog id="exerciseDialog" aria-labelledby="exerciseTitle">
   <div class="bar"><h2 id="exerciseTitle" data-en="Practice by ID">按题号练习</h2><button type="button" id="exerciseClose" data-en="Close">关闭</button></div>
   <p data-en="Use the same topic and six digits to reopen the same synthetic exercise in DL1.">选定主题，输入六位数字。使用相同主题和题号，可在 DL1 题库复现同一组报文与清册。</p>
@@ -123,12 +165,12 @@
     <summary data-en="Rules, limits and data handling">术语、检查范围与数据处理</summary>
     <p data-en="CPS links packing nodes. The root PAC declares immediate children. Other nodes each mark one CT carton or PX pallet. Only leaf LIN items with a single direct QTY+12 count. PCE and KGM stay separate.">CPS 串联包装节点。根 PAC 声明直接子包装数，非根各表示一箱 CT 或一托 PX。只计叶包装下紧邻 LIN 商品行的唯一 QTY+12 发货数量。PCE 件与 KGM 千克分开核对。</p>
     <p data-en="One syntax-3 UNOA or ASCII-subset UNOB message, DESADV:D:96A:UN. Unsupported groups stop reconciliation. Byte spans start at zero and exclude the end. Segment 1 is UNB. UNA is not numbered.">只处理一条语法 3 的 UNOA 或 UNOB 可打印 ASCII 子集报文，限定 DESADV:D:96A:UN。遇到不支持的分组会停止对账。字节范围从 0 起，右端不含。UNB 为第 1 段，UNA 不编号。</p>
-    <p data-en="Only shipment totals are compared. If two cartons swap 10 and 8 pieces, both shipments total 18. Check the carton-level breakdown manually.">清册只按批次、商品标识和单位核对整票合计。例如，两箱分别装 10 件与 8 件，互换后合计仍为 18 件。核对各箱应装量需另查分箱计划。</p>
+    <p data-en="The manifest covers shipment totals. After checking, open Carton plan to enter a plan or compare a separate CSV against leaf CT identifiers. CPS IDs are local to the message, not physical labels.">清册只按批次、商品标识和单位核对整票合计。例如，两箱分别装 10 件与 8 件，互换后合计仍为 18 件。核验后点「逐箱计划」，手填预期计划或导入独立的六列 CSV 核对叶箱 CT。CPS 是报文内约定标识，不能证明实物箱号。</p>
     <p data-en="MoonEdifact checks syntax and envelope only. Its business rules remain not_checked. DispatchLens separately checks this teaching profile. A pass never certifies all of EDIFACT or verifies physical stock.">MoonEdifact 只检查语法与封套，其业务规则始终为未检查。DispatchLens 独立执行教学规则。通过仅表示限定检查通过，不能证明完整标准合规或实物相符。</p>
     <p data-en="In a checked source, use ↑ and ↓ or Home and End, then Enter to trace the selected segment.">核验后，在原文段上用 ↑、↓、Home 或 End 移动，按 Enter 定位关联行。</p>
     <p data-en="No uploads or local storage. Only open synthetic files. Reports include item and shipment IDs. Use the README for the CSV subset and limits.">文件只在本页内存中处理，不上传或写入浏览器存储。仅使用合成资料。导出的报告含商品和批次标识。CSV 格式和详细限制见 README。</p>
   </details>
-  <footer><span data-en="Training only · No scanning, stock counting or customs filing">仅供实训 · 不支持扫码、实物清点或报关</span><span>MoonBit · 0.5.0</span></footer>
+  <footer><span data-en="Training only · No scanning, stock counting or customs filing">仅供实训 · 不支持扫码、实物清点或报关</span><span>MoonBit · 0.6.3</span></footer>
   <details class="legal"><summary>MIT · MoonEdifact 0.1.1 · Apache-2.0</summary><pre>@LICENSES@</pre></details>
 </dialog>
 <noscript>请在支持 JavaScript 的现代浏览器中打开。 / Enable JavaScript in a modern browser.</noscript>

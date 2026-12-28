@@ -31,6 +31,8 @@ const cases=[
 ];
 let lang=0, sample=0, bytes, csv=null, result=null, rawJSON="", loading=false, problem=null;
 let sourceTab="edi", epoch=0, selected=null;
+let updateBrief=()=>{};
+let clearCartons=()=>{}, drawCartons=()=>{}, traceCarton=()=>{};
 let studyReset=()=>{},studyDraw=()=>{},studyBeforeRun=()=>{},studyPreview=null,studyEvidence=null,studyPaint=()=>{};
 const t=(zh,en)=>lang?en:zh;
 // Theme is a presentation preference for this open page only. No persistence.
@@ -64,7 +66,7 @@ function example(i) {
 function reset() {
   $("work").scrollTop=0; $("tree").scrollTop=0; $("summary").scrollTop=0; $("issues").scrollTop=0;
   selected=null; rawJSON=""; result=null; sourceTab="edi";
-  studyReset();
+  clearCartons();studyReset();
   draw();
 }
 async function readFiles(changeEDI) {
@@ -170,7 +172,7 @@ function draw(){
     $("treefoot").textContent=sample>=0?t("合成案例","Synthetic case"):t("合成数据","Synthetic files");
   }
   $("left").hidden=!!result && !result.packages.length;
-  drawTotals();drawIssues();drawRaw();studyDraw();
+  drawTotals();drawIssues();drawRaw();studyDraw();drawCartons();
   if(selected) locate(selected);
   studyPaint();
 }
@@ -336,6 +338,7 @@ function follow(src,fromRaw=false){
   }
 }
 function locate(src){
+  traceCarton(src);
   selected=src;
   const tab=src.row?"csv":"edi";
   if(sourceTab!==tab){sourceTab=tab;drawRaw()}

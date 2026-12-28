@@ -21,3 +21,5 @@ DispatchLens original code is MIT licensed. AI assistance covered design, implem
 - 0.4.0 候选新增 `worksheet` 独立 MoonBit 模块与 UI，设计参考 Gemini 用户转述的建议并自行实现，AI 协助范围如上。`dist/worksheet.js` 同样含 MoonBit core，依现有 Apache-2.0 LICENSE/NOTICE 分发。不依赖或复用其他贸易单证应用的代码。
 
 - 0.5.0 新增的 DL1 合成练习代码和题面由本项目在 AI 协助下自行编写。预览程序再次调用已注明来源的 MoonEdifact 0.1.1 仅读取段坐标。`dist/generator.js` 和 `dist/preview.js` 同样包含 MoonBit core，沿用上述 Apache-2.0 许可和声明。未增加外部运行库。
+
+- 0.6.0 的逐箱比较、合成计划和网页交互由本项目在 AI 协助下编写。独立编译产物 dist/cartons.js 复用冻结的校验器源码，包含上述 MoonEdifact 0.1.1 子集和 MoonBit core。分发时保留上述许可与声明，无新增网络服务或运行库。
