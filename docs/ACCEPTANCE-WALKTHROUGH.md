@@ -18,4 +18,4 @@ node bin/dispatchlens-cartons.mjs --zh examples/split.edi fixtures/split-cartons
 node bin/dispatchlens.mjs --zh examples/pallet.edi examples/pallet.csv
 ```
 
-预期退出码 0、1、0、0（第二项正确发现异常，故返回 1）。在验收源码目录运行 `sh verify.sh --release-only`，检查发布产物一致性和 219 项 Node 测试，不需 MoonBit SDK。重编另见 [固定工具链和完整验收](../README.md#构建与验收)。上述示例均为合成资料，目前未声称完成赛事最终验收。
+预期退出码 0、1、0、0（第二项正确发现异常，故返回 1）。在验收源码目录运行 `sh verify.sh --release-only`，检查发布产物一致性和 220 项 Node 测试，不需 MoonBit SDK。重编另见 [固定工具链和完整验收](../README.md#构建与验收)。上述示例均为合成资料，目前未声称完成赛事最终验收。

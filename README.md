@@ -2,6 +2,8 @@
 
 离线实训工具。用一条 UN/EDIFACT DESADV D.96A 和可选合成 CSV，检查“哪个包装里的哪一行贡献了多少发货量”。核对规则、诊断、命令行双语输出与 JSON 均由 MoonBit 实现。网页版简报只展示已有结果。Node 只读文件、选择输出和退出码。软件按 MIT 许可提供，第三方部分见 [来源与许可](THIRD_PARTY.md)。
 
+[工程验收导航](docs/ENGINEERING-REVIEW.md)：核心 MoonBit 源码、生成产物、可复现实验及适用边界。
+
 ## 打开离线实训页 · 0.6.3
 
 1. 下载当前仓库源码并完整解压，或克隆后切换到待验提交。进入同时含本 README 与 `DispatchLens.html` 的目录。双击 HTML，按[三分钟验收示例](docs/ACCEPTANCE-WALKTHROUGH.md)操作。浏览器版完全离线。

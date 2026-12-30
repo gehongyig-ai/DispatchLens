@@ -1,0 +1,8 @@
+# Verified generated outputs of build.sh and web/bundle.mjs.
+# Source, tests, UI code and third-party notices remain visible.
+/DispatchLens.html linguist-generated
+/dist/validator.js linguist-generated
+/dist/worksheet.js linguist-generated
+/dist/preview.js linguist-generated
+/dist/generator.js linguist-generated
+/dist/cartons.js linguist-generated
