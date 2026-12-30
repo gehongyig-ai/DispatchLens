@@ -8,10 +8,10 @@ out = root/"out"
 out.mkdir(exist_ok=True)
 archive=out/"DispatchLens-0.6.3.zip"
 tmp=out/"DispatchLens-0.6.3.zip.tmp"
-fixed=[".gitignore","CHANGELOG.md","DispatchLens.html","LICENSE","README.md","THIRD_PARTY.md",
+fixed=[".github/workflows/acceptance.yml","tools/ci-toolchain.sh","tools/ci-acceptance.sh","tools/prepare-registry.py",".gitignore","CHANGELOG.md","DispatchLens.html","LICENSE","README.md","THIRD_PARTY.md",
        "build.sh","verify.sh","moon.mod","moon.pkg","moon.work","package.json","package_release.py",
        "worksheet/moon.mod","worksheet/moon.pkg","worksheet/review.mbt","worksheet/integrity.mbt",
-       "cartons/moon.pkg","cartons/main.mbt","preview/moon.pkg","preview/preview.mbt","generator/moon.mod","generator/moon.pkg"]
+       "cartons/moon.pkg","cartons/main.mbt","cartons/acceptance_wbtest.mbt","preview/moon.pkg","preview/preview.mbt","generator/moon.mod","generator/moon.pkg"]
 paths=[root/n for n in fixed]+list(root.glob("*.mbt"))+list((root/"generator").glob("*.mbt"))
 for d in ("bin","dist","docs","examples","licenses","tests","vendor","web","fixtures"):
     paths.extend(p for p in (root/d).rglob("*") if p.is_file() and not p.is_symlink()

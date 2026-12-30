@@ -1,6 +1,12 @@
 // Static assembly only. Keep the complete compiled ESM intact, including its exports.
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
+const args = process.argv.slice(2);
+const check = args.length === 1 && args[0] === "--check";
+if (args.length && !check) {
+  console.error("Usage: node web/bundle.mjs [--check]");
+  process.exit(64);
+}
 const read = path => readFileSync(path,"utf8").replace(/\r\n/g,"\n");
 const core = read("dist/validator.js");
 const binding = core.match(/export\s*\{\s*([\w$]+)\s+as\s+check\s*\}/)?.[1];
@@ -29,5 +35,14 @@ const notices = ["LICENSE","THIRD_PARTY.md","vendor/MoonEdifact/LICENSE","licens
   .map(f=>f+"\n\n"+read(f)).join("\n\n").replaceAll("&","&amp;").replaceAll("<","&lt;");
 const html = read("web/shell.html").replace("@SCRIPT_HASH@",hash(js)).replace("@STYLE_HASH@",hash(css))
   .replace("@STYLES@",()=>css).replace("@LICENSES@",()=>notices).replace("@SCRIPT@",()=>js);
-writeFileSync("DispatchLens.html",html);
+if (check) {
+  if (!readFileSync("DispatchLens.html").equals(Buffer.from(html, "utf8"))) {
+    console.error("DispatchLens.html differs from the bundle assembled from current dist, fixtures, web sources and notices. No files changed.");
+    process.exitCode = 1;
+  } else {
+    console.log("DispatchLens.html: byte-for-byte match with bundle assembled from current files.");
+  }
+} else {
+  writeFileSync("DispatchLens.html",html);
+}
 

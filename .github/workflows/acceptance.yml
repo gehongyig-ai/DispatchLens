@@ -1,0 +1,21 @@
+name: DispatchLens acceptance
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Install pinned Linux MoonBit SDK and core in runner temp
+        shell: bash
+        run: bash tools/ci-toolchain.sh
+      - name: Type-check, rebuild, test, and verify examples
+        shell: bash
+        run: bash tools/ci-acceptance.sh

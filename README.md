@@ -2,9 +2,13 @@
 
 离线实训工具。用一条 UN/EDIFACT DESADV D.96A 和可选合成 CSV，检查“哪个包装里的哪一行贡献了多少发货量”。核对规则、诊断、命令行双语输出与 JSON 均由 MoonBit 实现。网页版简报只展示已有结果。Node 只读文件、选择输出和退出码。软件按 MIT 许可提供，第三方部分见 [来源与许可](THIRD_PARTY.md)。
 
-## 打开离线实训页 · 0.6.3 公开实训版
+## 打开离线实训页 · 0.6.3
 
-解压后双击 **DispatchLens.html**。0.6.3 默认石墨深色，工具栏“浅色／深色”按钮可随时切换原 Paper 浅色或深色。切换仅在本页生效，不重置核验结果、原文证据或语言，不在浏览器持久化。也可用现代浏览器的“打开文件”直接打开。单文件已内嵌 MoonBit 编译产物、四个合成练习、样式和第三方声明，使用时无需服务器、Node、账号或联网。不要在压缩包预览器中操作。
+1. 下载当前仓库源码并完整解压，或克隆后切换到待验提交。进入同时含本 README 与 `DispatchLens.html` 的目录。双击 HTML，按[三分钟验收示例](docs/ACCEPTANCE-WALKTHROUGH.md)操作。浏览器版完全离线。
+2. 要检查已提供的产物，执行 `sh verify.sh --release-only`（Node.js 24，无需安装项目依赖）；要从 MoonBit 源码重建，见下方“构建与验收”。[CI 配置](.github/workflows/acceptance.yml)分别检查、构建和测试，执行错配/相符两种样例；是否绿灯请以待验提交在 GitHub Actions 中的真实结果为准。
+3. [Mooncakes 核心库的打包、示例与发布步骤](docs/MOONCAKES.md)。网页和 CLI 不依赖账号或注册表服务。此文档不代表已有公开包。
+
+用浏览器打开解压后的 HTML，不要在 GitHub 源码预览或 ZIP 预览器里运行。单文件已内嵌 MoonBit 编译产物、四个合成练习、样式和第三方声明，无需服务器、Node、账号或联网。0.6.3 默认石墨深色，工具栏“浅色／深色”按钮可随时切换；切换不重置结果、证据或语言，不在浏览器持久化。
 
 1. 选择 A 两箱混装、B 多层托盘、C 清册复核或 D 包装复核。先切换 EDI 和 CSV 看原文，作出判断后点“开始核验”。D 的根声明为 3 PX，实际报文中只有两个直接子托盘，点击 ROOT_COUNT 可定位第 6 段。
 2. 案例在左侧，核对区先显示差额表与诊断，再显示包装树；右侧为深色原文证据栏。点 CPS、PAC、商品或数量，右侧对应原段亮起；点原段反查节点。汇总表中的 #段号 按钮可找出贡献数量的各个分箱，CSV 按钮定位对应清册行。结构本身有问题时不生成部分树或部分合计。窄屏会顺序排列，并在核对区与原文之间移动焦点；原文段支持 ↑、↓、Home、End 后按 Enter 跟踪，Tab 可离开原文。
@@ -100,7 +104,7 @@ CLI：`node bin/dispatchlens-review.mjs --json fixtures/claims-c-exact.json exam
 - **0.6.2 Mac 历史验证**据协调方提供的实测记录，165 个文件逐项核对一致，215 项 Node 测试通过。Safari 本地验证了 A 错配与相符组、D 阻塞及原生 A4 打印预览。该结果仅针对 0.6.2。
 - **0.6.3** 增加独立计划编辑和 CSV 导出。发布前云端[核验范围](docs/QA-0.6.3.md)及[运行记录](docs/validation-0.6.3.txt)随包提供。2026-12-28 公开更新；Mac arm64 的 215 项 Node 测试已通过，新增计划编辑页面尚未在 Mac Safari 实测。以上为技术测试记录，不代表赛事验收。
 
-公开状态与历史测试的文档修订单独记录。赛事报名尚未完成，截止时间、既有原型参赛资格和奖励支付条件仍待主办方确认。项目尚未通过官方验收。
+公开状态与历史测试的文档修订单独记录。2026-12-29 收到 MoonBit 十二月赛报名初审通过通知。最终项目验收仍未完成，具体日期及奖励支付以主办方正式通知为准。
 
 ### CLI 三分钟实训
 
@@ -128,18 +132,24 @@ node bin/dispatchlens.mjs --zh examples/split.edi examples/discrepancy.csv
 
 ## 构建与验收
 
-已验证环境为 Linux x86_64，moon 0.1.20261218 (6ec65ea)，moonc v1.0.0-rc3+59b6157b9，Node 24.24.0。首次安装请使用 [MoonBit 官方下载](https://www.moonbitlang.com/download) 和 [Node.js](https://nodejs.org/)。工具链本身未随包分发。依赖已随源码放在本地工作区，使用具有 moon.work、foreign_library 和 #export_name 的相容版本。仅测试 JS 目标。
+在解包后的验收源码目录执行。完整重建已在 Linux x86_64 验证，固定为 `moon 0.1.20261218 (6ec65ea)`、`moonc v1.0.0-rc3+59b6157b9` 和同版本 Core；Node 为 `v24.24.0`。工具链不随包分发，也不把其他版本视为能产出同样的字节。可参照 [MoonBit 官方安装说明](https://www.moonbitlang.com/download)：本次使用[官方固定版 Linux x86_64 编译器归档](https://cli.moonbitlang.com/binaries/1.0.0-rc3%2B59b6157b9/moonbit-linux-x86_64.tar.gz)（SHA-256 `578dae6dfa7abb5d2a3e7c5072457daeacfeb0ae025623a987a576d43cc10e74`）和[同版本官方 Core 归档](https://cli.moonbitlang.com/cores/core-1.0.0-rc3%2B59b6157b9.tar.gz)。Core 下载核对了官方 HTTPS 版本与字节长度，没有取得独立官方 SHA-256。项目第三方依赖已放在本地工作区；只验证了 JS 编译目标。
+
+固定环境重编通过 5 项 MoonBit 源码测试（4 项原测试，加 1 项含 28 组合的箱级回归）与 219 项 Node 测试。5 个 JS 文件和离线 HTML 与公开实训版逐字节一致。这是技术复现记录，不是 Safari 实测或赛事最终验收。
 
 ~~~sh
 moon version --all
 node --version
 sh build.sh
 sh verify.sh
-# 仅使用已编译产物运行独立回归
-node --test tests/cli.test.mjs
+# 只用 Node.js：离线验证已随仓库提供的编译产物与单页
+sh verify.sh --release-only
 ~~~
 
-build.sh 运行 moon build . --frozen --target js --release --warn-list -27 ，先核验固定核心 SHA-256，再原子替换 dist 中的编译产物。再编译 worksheet、preview、generator 和 cartons，由 node web/bundle.mjs 将固定校验器 ESM 与其他三个隔离模块组装到 HTML。verify.sh 重新构建，运行 moon test . --frozen --target js --warn-list -27，再通过 Node 的内置测试框架验证实际入口、字节位置、退出码和输入不变性。-27 抑制上游旧 derive 语法弃用提示。复核编译产物可在构建前后分别运行 shasum -a 256 dist/validator.js。同一工具链才适合比较生成代码哈希。无需运行 moon update 或 moon add。可用 python3 package_release.py 重新生成按固定顺序与日期封装的离线发布包（同一 Python/压缩库版本）。
+build.sh 运行 moon build . --frozen --target js --release --warn-list -27 ，先核验固定核心 SHA-256，再更新 dist 中的校验器产物。再编译 worksheet、preview、generator 和 cartons，由 node web/bundle.mjs 将固定校验器 ESM 与其他四个隔离模块组装到 HTML。verify.sh 重新构建，运行 MoonBit 的根包和 cartons 包源码测试，再通过 Node 的内置测试框架验证实际入口、字节位置、退出码和输入不变性。-27 抑制上游旧 derive 语法弃用提示。复核编译产物可在构建前后分别运行 shasum -a 256 dist/validator.js。同一工具链才适合比较生成代码哈希。无需运行 moon update 或 moon add。
+
+`sh verify.sh --release-only` 不运行 MoonBit、无需 npm 安装，也不重写发布产物。它先根据仓库内的已编译模块、练习、网页源码和许可声明重新计算打包结果，逐字节比对 `DispatchLens.html`，再运行全部 Node 回归。也可单独运行 `node web/bundle.mjs --check`。这只验证现有发布文件彼此一致，不证明当前 MoonBit 源码已重新编译，不取代浏览器实测。用记录的 SDK 在干净 Git 工作区运行完整 `sh verify.sh` 后，可用 `git diff --exit-code -- dist DispatchLens.html` 检查重建产物是否变化。
+
+可用 python3 package_release.py 重新生成按固定顺序与日期封装的离线发布包（同一 Python/压缩库版本）。
 
 ### 可选的浏览器回归测试
 
@@ -209,3 +219,7 @@ segments 保存成功解析所得每一段的位置，不含原文内容。total
 0.3.2 另有 tests/glass.cjs 验证真实按压比例、减少动态和透明效果、强制色彩降级与实色证据区。0.3.2 的 Linux 离线测试摘要见 docs/validation-0.3.2.txt。
 
 0.3.3 的追光方向、不写行内样式、四种宽度触控与降级验证已通过，详见 docs/validation-0.3.3.txt。
+
+### 单证逐箱验收回归
+
+`node --test tests/carton-split-merge-acceptance.test.mjs` 复核同箱同商品明细拆行/合行不改变整票及逐箱结论，同时保留每条原始 QTY 字节证据与反序计划行索引。用例仅合成资料；测试实际 CLI 的已发布 MoonBit 编译产物，不等价于重新编译源码、真实货物核对或赛事验收。
