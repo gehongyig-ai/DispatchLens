@@ -26,6 +26,11 @@ test('split discrepancies survive a perfect whole-shipment match',()=>{
  assert.deepEqual(copy,edi);
  assert.equal(check(edi,read('examples/split.csv','utf8'),true,'json'),old);
 });
+test('plan quantity 07 and 7 yield identical full JSON',()=>{
+ const padded=plan.replace('PCE,7','PCE,07');
+ assert.notEqual(padded,plan);
+ assert.equal(checkCartons(edi,padded,true,'json'),checkCartons(edi,plan,true,'json'));
+});
 test('control, no plan, supplied empty plan are distinct',()=>{
  assert.equal(trial(edi,good).status,'passed');
  assert.equal(trial(edi,null).status,'not_requested');

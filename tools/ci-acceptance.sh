@@ -18,4 +18,5 @@ node bin/dispatchlens-cartons.mjs --json examples/split.edi fixtures/split-carto
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/dispatchlens-pkg.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
 python3 tools/prepare-registry.py dispatchlens "$tmp/core"
-(cd "$tmp/core" && moon check --frozen --target js && moon build --frozen --target js --release && moon test --frozen --target js && moon run ./example --frozen --target js && moon package --frozen --list)
+(cd "$tmp/core" && moon check --frozen --target js && moon build --frozen --target js --release && moon test --frozen --target js && moon run ./example --frozen --target js && moon package --frozen)
+python3 tools/test-packed-consumer.py "$tmp/core/_build/publish/dispatchlens-dispatchlens-0.6.3.zip"
