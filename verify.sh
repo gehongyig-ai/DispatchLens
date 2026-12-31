@@ -17,3 +17,6 @@ case "$#:${1-}" in
 esac
 node web/bundle.mjs --check
 node --test tests/*.test.mjs
+
+# Keep the existing source-to-report compatibility mutation check in acceptance.
+node tests/mutations.mjs
