@@ -8,7 +8,7 @@
 
 1. 下载当前仓库源码并完整解压，或克隆后切换到待验提交。进入同时含本 README 与 `DispatchLens.html` 的目录。双击 HTML，按[三分钟验收示例](docs/ACCEPTANCE-WALKTHROUGH.md)操作。浏览器版完全离线。
 2. 要检查已提供的产物，执行 `sh verify.sh --release-only`（Node.js 24，无需安装项目依赖）；要从 MoonBit 源码重建，见下方“构建与验收”。[CI 配置](.github/workflows/acceptance.yml)分别检查、构建和测试，执行错配/相符两种样例；是否绿灯请以待验提交在 GitHub Actions 中的真实结果为准。
-3. [Mooncakes 核心库的打包、示例与发布步骤](docs/MOONCAKES.md)。网页和 CLI 不依赖账号或注册表服务。此文档不代表已有公开包。
+3. [Mooncakes 核心库 `gehongyig-ai/dispatchlens@0.6.3`](https://mooncakes.io/docs/gehongyig-ai/dispatchlens@0.6.3) 已于 2026-12-30 正式发布。安装：`moon add gehongyig-ai/dispatchlens@0.6.3`。已验证独立消费者可安装运行，2026-12-31 [官方注册表记录](https://mooncakes.io/api/v0/manifest/gehongyig-ai/dispatchlens) 显示 0.6.3 构建成功，且 [公开源码包](https://download.mooncakes.io/user/gehongyig-ai/dispatchlens/0.6.3.zip) 可下载并通过 ZIP 完整性校验。核心库不包含完整网页 UI；网页和 CLI 仍不依赖账号或注册表服务。详见[打包、示例与发布步骤](docs/MOONCAKES.md)。
 
 用浏览器打开解压后的 HTML，不要在 GitHub 源码预览或 ZIP 预览器里运行。单文件已内嵌 MoonBit 编译产物、四个合成练习、样式和第三方声明，无需服务器、Node、账号或联网。0.6.3 默认石墨深色，工具栏“浅色／深色”按钮可随时切换；切换不重置结果、证据或语言，不在浏览器持久化。
 
